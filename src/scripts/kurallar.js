@@ -1,7 +1,7 @@
 // Evin beyni: kosullari alir, evin ne yapacagina karar verir.
 // 3D sahne ve arayuz ayni sonucu kullanir; burada hic ekran kodu yoktur.
 
-export const IC_ODALAR = ['salon', 'mutfak', 'antre', 'calisma', 'yatak', 'banyo', 'garaj'];
+export const IC_ODALAR = ['salon', 'mutfak', 'antre', 'calisma', 'yatak', 'banyo', 'hol', 'merdiven', 'garaj'];
 
 export function karanlikMi(saat, hava) {
   const kapali = hava !== 'gunesli';
@@ -14,15 +14,10 @@ export function karanlikMi(saat, hava) {
 export function kararVer({ saat, hava, derece, oda }) {
   const karanlik = karanlikMi(saat, hava);
   const evde = IC_ODALAR.includes(oda) || oda === 'teras';
-  const gecYarisi = saat >= 23.5 || saat < 6;
 
-  // Isik: bulundugun oda, aksamlari ayrica salon ve mutfak
+  // Isik: yalnizca icinde bulunulan oda yanar, cikinca soner
   const isiklar = {};
-  for (const o of IC_ODALAR) isiklar[o] = false;
-  if (karanlik && evde) {
-    if (oda in isiklar) isiklar[oda] = true;
-    if (!gecYarisi) isiklar.salon = isiklar.mutfak = true;
-  }
+  for (const o of IC_ODALAR) isiklar[o] = karanlik && o === oda;
 
   // Kombi: disarisi sogudukca hedef artar, evde kimse yoksa 17 dereceye iner
   let kombi = null;
