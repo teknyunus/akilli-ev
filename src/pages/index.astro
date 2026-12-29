@@ -1,0 +1,68 @@
+---
+// Gecici deneme sayfasi: 3D ev onaylaninca asil ana sayfaya tasinacak.
+const odalar = [['salon', 'Salon'], ['mutfak', 'Mutfak'], ['antre', 'Antre'], ['calisma', 'Çalışma'], ['yatak', 'Yatak odası'], ['banyo', 'Banyo'], ['garaj', 'Garaj'], ['teras', 'Teras'], ['disari', 'Evden çık']];
+const gorunumler = [['gol', 'Göl tarafı'], ['giris', 'Giriş'], ['zemin', 'Zemin kat'], ['ust', 'Üst kat']];
+const havalar = [['gunesli', 'Güneşli'], ['yagmurlu', 'Yağmurlu'], ['karli', 'Karlı']];
+---
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Hanece: 3D ev denemesi</title>
+    <style is:global>
+      @font-face { font-family: Archivo; src: local('Archivo'); font-weight: 100 900; }
+      * { box-sizing: border-box; margin: 0; }
+      body { background: #e9ebe6; color: #20261f; font: 18px/1.55 Archivo, sans-serif; }
+      main { max-width: 1248px; margin: auto; padding: 32px 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; }
+      h1 { font-size: clamp(36px, 3.9vw, 56px); line-height: 1.04; font-weight: 800; letter-spacing: -0.02em; min-height: 3.12em; }
+      fieldset { border: 0; padding: 0; margin-top: 22px; } legend, label { font-weight: 600; font-size: 16px; }
+      .sira { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      button { font: 500 16px Archivo, sans-serif; min-height: 46px; padding: 0 14px; border: 0; border-radius: 4px; background: #fff; color: inherit; cursor: pointer; }
+      button[aria-pressed='true'] { background: #20261f; color: #fff; }
+      button:focus-visible, input:focus-visible { outline: 3px solid #4f7355; outline-offset: 2px; }
+      input { width: 100%; accent-color: #20261f; height: 32px; } output { float: right; font-weight: 700; font-size: 22px; }
+      canvas { width: 100%; height: 600px; display: block; border-radius: 4px; background: #2d352c; }
+      dl { grid-column: 1/-1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; } dl div { border-top: 3px solid #20261f; padding-top: 8px; } dt { color: #5d655b; font-size: 16px; } dd { margin: 0; font-weight: 700; font-size: 22px; }
+      @media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } canvas { height: 440px; } h1 { min-height: 0; } dl { grid-template-columns: 1fr 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div>
+        <h1 aria-live="polite"></h1>
+        <fieldset><label for="saat">Saat</label><output id="saatYazi"></output><input id="saat" type="range" min="0" max="23.75" step="0.25" value="19.75" /></fieldset>
+        <fieldset><legend>Hava</legend><div class="sira" id="hava">{havalar.map(([k, a]) => <button data-k={k}>{a}</button>)}</div></fieldset>
+        <fieldset><label for="derece">Dışarısı</label><output id="dereceYazi"></output><input id="derece" type="range" min="-15" max="40" value="-4" /></fieldset>
+        <fieldset><legend>Nereye gitsin?</legend><div class="sira" id="oda">{odalar.map(([k, a]) => <button data-k={k}>{a}</button>)}</div></fieldset>
+      </div>
+      <div>
+        <canvas aria-label="Üç boyutlu akıllı ev. Sürükleyerek döndür, odaya tıklayınca insan oraya yürür." role="img"></canvas>
+        <div class="sira" id="gorunum">{gorunumler.map(([k, a]) => <button data-k={k}>{a}</button>)}</div>
+      </div>
+      <dl><div><dt>Kombi</dt><dd id="d-kombi"></dd></div><div><dt>Işıklar</dt><dd id="d-isik"></dd></div><div><dt>Perdeler</dt><dd id="d-perde"></dd></div><div><dt>Dış kapı</dt><dd id="d-kapi"></dd></div><div><dt>Güneş paneli</dt><dd id="d-panel"></dd></div></dl>
+    </main>
+    <script>
+      import { evKur } from '../scripts/ev3d.js';
+      import { kararVer } from '../scripts/kurallar.js';
+      const $ = (s) => document.querySelector(s), kosul = { saat: 19.75, hava: 'karli', derece: -4, oda: 'salon' };
+      const AD = { salon: 'Salon', mutfak: 'mutfak', antre: 'antre', calisma: 'çalışma', yatak: 'yatak odası', banyo: 'banyo', garaj: 'garaj' };
+      const isaretle = (id, k) => document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+      const ev = evKur($('canvas'), { azHareket: matchMedia('(prefers-reduced-motion: reduce)').matches, odaDegisti: (o) => { kosul.oda = o; guncelle(); }, gorunumDegisti: (g) => isaretle('gorunum', g) });
+      function guncelle() {
+        const k = kararVer(kosul), s = Math.floor(kosul.saat), dk = Math.round((kosul.saat - s) * 60);
+        $('h1').textContent = { kar: `Kar yağdı, kombi ${k.kombi ?? 19}° oldu.`, yagmur: 'Yağmur indi, pencereler kapandı.', sicak: 'Güneş vurdu, perdeler indi.', aksam: 'Akşam oldu, ışıklar yandı.', evdeYok: 'Evde kimse yok, kapılar kilitlendi.', sakin: 'Hava güzel, ev dinleniyor.' }[k.baslik];
+        $('#saatYazi').textContent = `${String(s).padStart(2, '0')}.${String(dk).padStart(2, '0')}`; $('#dereceYazi').textContent = `${kosul.derece}°`.replace('-', '−');
+        const acik = Object.keys(k.isiklar).filter((o) => k.isiklar[o]).map((o) => AD[o]);
+        $('#d-kombi').textContent = k.kombi ? `${k.kombi}°` : 'Kapalı'; $('#d-isik').textContent = acik.length ? acik.join(', ') : 'Hepsi kapalı'; $('#d-perde').textContent = k.perde === 'kapali' ? 'Kapalı' : 'Açık'; $('#d-kapi').textContent = k.kilit ? 'Kilitli' : 'Açık'; $('#d-panel').textContent = `${String(k.panel).replace('.', ',')} kW`;
+        isaretle('hava', kosul.hava); isaretle('oda', kosul.oda); ev.ayarla(kosul, k);
+      }
+      $('#saat').addEventListener('input', (e) => { kosul.saat = +e.target.value; guncelle(); });
+      $('#derece').addEventListener('input', (e) => { kosul.derece = +e.target.value; guncelle(); });
+      $('#hava').addEventListener('click', (e) => { const k = e.target.dataset.k; if (!k) return; kosul.hava = k; if (k === 'karli' && kosul.derece > 1) kosul.derece = -4; if (k === 'yagmurlu' && kosul.derece < 2) kosul.derece = 9; if (k === 'gunesli' && kosul.derece < 5) kosul.derece = 24; $('#derece').value = kosul.derece; guncelle(); });
+      $('#oda').addEventListener('click', (e) => e.target.dataset.k && ev.git(e.target.dataset.k));
+      $('#gorunum').addEventListener('click', (e) => e.target.dataset.k && ev.gorunumSec(e.target.dataset.k));
+      isaretle('gorunum', 'gol'); guncelle(); window.ev = ev;
+    </script>
+  </body>
+</html>
