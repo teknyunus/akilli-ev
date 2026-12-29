@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://teknyunus.github.io/akilli-ev/sitemap.xml

@@ -1,0 +1,25 @@
+# Hanece
+
+> Hanece, bir akıllı evin nasıl karar verdiğini gösteren bir okul projesi. Hanece is a school project that shows how a smart home makes its decisions.
+
+## Sayfalar
+
+- [Hanece: evini gez](https://teknyunus.github.io/akilli-ev/): Saati, havayı ve sıcaklığı değiştir; akıllı evin ışığı, perdesi ve kombisi sana göre karar versin. Tarayıcıda gezilen 3D ev.
+- [Senaryolar: evin kuralları](https://teknyunus.github.io/akilli-ev/senaryolar/): Akıllı ev için kendi kuralını kur: hava, sıcaklık ya da saate göre kombi, perde, ışık ve kapı ne yapsın?
+- [Odalar: evin planı](https://teknyunus.github.io/akilli-ev/odalar/): Akıllı evin kat planı ve her odada neyin kendi kendine çalıştığı: ışıklar, perdeler, kombi, ocak ve güneş panelleri.
+- [İletişim](https://teknyunus.github.io/akilli-ev/iletisim/): Hanece akıllı ev projesi için soru, öneri ve hata bildirme formu.
+
+## Pages (English)
+
+- [Hanece: walk through the house](https://teknyunus.github.io/akilli-ev/en/): Change the time, weather and temperature, and watch a smart home decide on its lights, curtains and heating. A 3D house in your browser.
+- [Scenarios: the rules of the house](https://teknyunus.github.io/akilli-ev/en/scenarios/): Build your own smart home rule: what should the heating, curtains, lights and door do at a given weather, temperature or time?
+- [Rooms: the floor plan](https://teknyunus.github.io/akilli-ev/en/rooms/): The floor plan of a smart home and what runs by itself in each room: lights, curtains, heating, hob and solar panels.
+- [Contact](https://teknyunus.github.io/akilli-ev/en/contact/): A form for questions, ideas and bug reports about the Hanece smart home project.
+
+## Evin kuralları
+
+- Hava 0° ve altındaysa kombi 23° olur
+- Karanlık basınca yalnızca Yunus’un olduğu oda yanar
+- Yağmur yağınca pencereler kapanır
+- 28° üstünde güneş varsa perdeler iner, klima açılır
+- Evde kimse yoksa kapı kilitlenir, kombi 17° olur
