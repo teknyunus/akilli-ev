@@ -23,9 +23,9 @@ const AO = `${ORTAK}
       float a = (float(i) + .5) / float(AO_N), t = aci + a * 6.2832 * 5.;
       vec3 v = yer(vUv + vec2(cos(t) * oran, sin(t)) * a * ekran) - c;
       float vv = dot(v, v), f = max(R * R - vv, 0.);
-      top += f * f * f * max((dot(v, n) - .015 + c.z * .0012) / (vv + .02), 0.);
+      top += f * f * f * max((dot(v, n) - .015 + c.z * .0012) / (vv + .05), 0.);
     }
-    float ao = max(0., 1. - top * 4.2 / (pow(R, 6.) * float(AO_N)));
+    float ao = max(0., 1. - top * 3.4 / (pow(R, 6.) * float(AO_N)));
     gl_FragColor = vec4(mix(ao, 1., smoothstep(45., 90., -c.z)), -c.z, 0., 1.);
   }`;
 
@@ -87,6 +87,7 @@ const SON = `precision highp float; varying vec2 vUv; uniform sampler2D tSon, tD
     gl_FragColor = vec4(c, 1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
+    vec3 q = gl_FragColor.rgb; q = mix(q, q * q * (3. - 2. * q), .65); gl_FragColor.rgb = mix(vec3(dot(q, vec3(.299, .587, .114))), q, 1.2); // hafif kontrast
   }`;
 
 export function efektKur(cizici, sahne, kamera, { gokUst, gokAlt }) {
