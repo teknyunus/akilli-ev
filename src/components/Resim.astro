@@ -1,0 +1,6 @@
+---
+import { dosya } from '../metin.js';
+// Iki boy WebP: ekran genisligine gore uygun olan iner
+const { ad, alt, boylar, en, boy, sizes = '100vw', acele = false, class: sinif } = Astro.props;
+---
+<img class={sinif} src={dosya(`gorsel/${ad}-${boylar[0]}.webp`)} srcset={boylar.map((b) => `${dosya(`gorsel/${ad}-${b}.webp`)} ${b}w`).join(', ')} sizes={sizes} width={en} height={boy} alt={alt} loading={acele ? 'eager' : 'lazy'} fetchpriority={acele ? 'high' : 'auto'} decoding="async" />

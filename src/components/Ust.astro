@@ -1,0 +1,41 @@
+---
+import { METIN, adres } from '../metin.js';
+const { dil, sayfa, saydam = false } = Astro.props;
+const m = METIN[dil].ortak, diger = dil === 'tr' ? 'en' : 'tr';
+---
+<header class:list={['ust', { saydam }]}>
+  <a class="ad" href={adres('ana', dil)}>Hanece</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="menu" data-ac={m.menu} data-kapat={m.kapat}>{m.menu}</button>
+  <nav id="menu" aria-label={m.gezinme}>
+    <ul>{Object.entries(m.sayfalar).map(([k, a]) => <li><a href={adres(k, dil)} aria-current={k === sayfa ? 'page' : undefined}>{a}</a></li>)}</ul>
+    <a class="dil" href={adres(sayfa, diger)} hreflang={diger} lang={diger} aria-label={m.digerDil}>{m.digerKisa}</a>
+  </nav>
+</header>
+<script>
+  const d = document.querySelector('.menu'), h = document.querySelector('.ust');
+  const kur = (a) => { h.classList.toggle('acik', a); d.setAttribute('aria-expanded', String(a)); d.textContent = a ? d.dataset.kapat : d.dataset.ac; document.body.style.overflow = a ? 'hidden' : ''; };
+  d.addEventListener('click', () => kur(!h.classList.contains('acik')));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && h.classList.contains('acik')) { kur(false); d.focus(); } });
+  matchMedia('(min-width: 768px)').addEventListener('change', () => kur(false));
+  h.addEventListener('focusout', (e) => { if (h.classList.contains('acik') && e.relatedTarget && !h.contains(e.relatedTarget)) kur(false); });
+</script>
+<style>
+  .ust { position: relative; z-index: 20; display: flex; align-items: center; gap: 32px; min-height: 72px; padding-inline: var(--kenar); }
+  .ad { font: 800 22px/1 var(--yazi); letter-spacing: -0.02em; text-decoration: none; padding: 12px 0; }
+  nav, ul { display: flex; align-items: center; } nav { flex: 1; justify-content: space-between; } ul { gap: 28px; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; font: 500 16px/1 var(--yazi); text-decoration: none; border-bottom: 2px solid transparent; }
+  nav a:hover { border-color: currentColor; } nav a[aria-current] { font-weight: 700; border-color: var(--isik); }
+  .dil { padding: 0 6px; } .menu { display: none; }
+  .saydam { position: absolute; top: 16px; left: 16px; gap: 20px; min-height: 38px; padding: 0 14px; color: #fff; }
+  .saydam::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 6px; background: rgb(18 22 18 / 0.5); backdrop-filter: blur(14px) saturate(1.2); }
+  .saydam .ad { font-size: 15px; padding: 0; } .saydam ul { gap: 16px; } .saydam nav { gap: 16px; } .saydam nav a { font-size: 14px; min-height: 38px; border-bottom-width: 0; } .saydam nav a:is(:hover, [aria-current]) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; } .saydam nav a[aria-current] { text-decoration-color: var(--isik); }
+  .saydam a:focus-visible, .acik :focus-visible { outline-color: var(--isik); }
+  @media (max-width: 767px) {
+    .ust { justify-content: space-between; min-height: 64px; }
+    .menu { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: 600 16px/1 var(--yazi); cursor: pointer; z-index: 2; } .ad { z-index: 2; }
+    nav { position: fixed; inset: 0; z-index: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 96px 20px 32px; background: var(--duvar); color: #fff; visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0.2s; }
+    .acik { color: #fff; } .acik nav { visibility: visible; opacity: 1; }
+    ul, .saydam ul { flex-direction: column; align-items: flex-start; gap: 4px; } nav li a, .saydam nav li a { font: 700 38px/1.1 var(--yazi); min-height: 60px; } .dil, .saydam .dil { font-size: 18px; min-height: 48px; padding: 0; }
+    .saydam { top: 12px; left: 12px; min-height: 44px; gap: 12px; } .saydam .ad { display: inline-flex; align-items: center; min-height: 44px; } .saydam .menu { font-size: 14px; }
+  }
+</style>

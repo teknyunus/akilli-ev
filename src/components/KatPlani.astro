@@ -1,0 +1,13 @@
+---
+import { ODALAR } from '../scripts/plan.js';
+const { kat, ad, secenekler } = Astro.props, liste = Object.entries(ODALAR).filter(([, o]) => o.kat === kat), xs = liste.flatMap(([, o]) => o.x), zs = liste.flatMap(([, o]) => o.z), x0 = Math.min(...xs) - 0.2, z0 = Math.min(...zs) - 0.2, w = Math.max(...xs) - x0 + 0.2, h = Math.max(...zs) - z0 + 0.2;
+---
+<figure><figcaption>{ad}</figcaption>
+  <svg viewBox={`${x0} ${z0} ${w} ${h}`} style={`max-width:${w * 17}px`} role="group" aria-label={ad}>
+    {liste.map(([k, o]) => { const [x, z, g, y] = [o.x[0], o.z[0], o.x[1] - o.x[0], o.z[1] - o.z[0]], s = secenekler[k]; return s ? <a href={`#${k}`} data-oda={k} aria-label={s[0]}><rect x={x} y={z} width={g} height={y} /><text x={x + 0.35} y={z + 0.95}>{s[0].split(' ')[0]}</text></a> : <rect class="bos" x={x} y={z} width={g} height={y} />; })}
+  </svg>
+</figure>
+<style>
+  figure + figure { margin-top: 20px; } figcaption { font: var(--kucuk); margin-bottom: 8px; } svg { display: block; width: 100%; height: auto; } rect { fill: var(--kagit); stroke: var(--duvar); stroke-width: 0.2; transition: fill 0.2s; } .bos { fill: var(--siva); } text { font: 600 0.82px var(--yazi); fill: var(--duvar); }
+  a:hover rect { fill: var(--soguk); } a.on rect { fill: var(--isik); } a:focus-visible { outline: none; } a:focus-visible rect { stroke: var(--sicak); stroke-width: 0.34; }
+</style>

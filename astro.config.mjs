@@ -1,5 +1,8 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  devToolbar: { enabled: false }, // alttaki kose panellerinin ustune biniyordu
+  site: 'https://teknyunus.github.io',
+  base: '/akilli-ev',
+  trailingSlash: 'always',
+  devToolbar: { enabled: false },
 });

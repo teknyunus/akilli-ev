@@ -1,0 +1,4 @@
+---
+const { href, ikincil = false, class: sinif, ...kalan } = Astro.props, E = href ? 'a' : 'button';
+---
+<E class:list={['dugme', { ikincil }, sinif]} href={href} type={href ? undefined : (kalan.type ?? 'button')} {...kalan}><slot /></E>

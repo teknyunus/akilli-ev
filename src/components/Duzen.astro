@@ -1,0 +1,33 @@
+---
+import '@fontsource-variable/archivo/wght.css';
+import '../styles/tokenlar.css';
+import '../styles/temel.css';
+import Ust from './Ust.astro';
+import Alt from './Alt.astro';
+import { METIN, YOL, adres, dosya } from '../metin.js';
+const { dil, sayfa, saydam = false, noindex = false } = Astro.props, m = METIN[dil][sayfa], diger = dil === 'tr' ? 'en' : 'tr';
+const tam = (p) => new URL(p, Astro.site).href, baslik = m.baslik.startsWith('Hanece') ? m.baslik : `${m.baslik} | Hanece`;
+const ld = { '@context': 'https://schema.org', '@type': sayfa === 'iletisim' ? 'ContactPage' : sayfa === 'ana' ? 'WebSite' : 'WebPage', name: baslik, description: m.aciklama, url: tam(adres(sayfa, dil)), inLanguage: dil, image: tam(dosya('gorsel/paylasim.jpg')), ...(sayfa !== 'ana' && { isPartOf: { '@type': 'WebSite', name: 'Hanece', url: tam(adres('ana', dil)) } }) };
+---
+<!doctype html>
+<html lang={dil}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{baslik}</title>
+    <meta name="description" content={m.aciklama} />
+    {noindex ? <meta name="robots" content="noindex" /> : <><link rel="canonical" href={tam(adres(sayfa, dil))} /><link rel="alternate" hreflang="tr" href={tam(adres(sayfa, 'tr'))} /><link rel="alternate" hreflang="en" href={tam(adres(sayfa, 'en'))} /><link rel="alternate" hreflang="x-default" href={tam(adres(sayfa, 'tr'))} /></>}
+    <meta property="og:type" content="website" /><meta property="og:site_name" content="Hanece" /><meta property="og:title" content={baslik} /><meta property="og:description" content={m.aciklama} /><meta property="og:url" content={tam(adres(sayfa, dil))} /><meta property="og:image" content={tam(dosya('gorsel/paylasim.jpg'))} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:locale" content={dil === 'tr' ? 'tr_TR' : 'en_US'} /><meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content={saydam ? '#20261f' : '#e9ebe6'} />
+    <link rel="icon" href={dosya('simge.svg')} type="image/svg+xml" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="atla" href="#icerik">{METIN[dil].ortak.atla}</a>
+    <Ust dil={dil} sayfa={sayfa} saydam={saydam} />
+    <main id="icerik" tabindex="-1"><slot /></main>
+    <Alt dil={dil} />
+  </body>
+</html>
+<style is:global>main:focus { outline: none; }</style>

@@ -1,0 +1,21 @@
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: var(--siva); color: var(--duvar); font: var(--govde); min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+h1 { font: var(--h1); letter-spacing: -0.02em; text-wrap: balance; } h2 { font: var(--h2); letter-spacing: -0.01em; text-wrap: balance; } h3 { font: var(--h3); }
+p { max-width: 62ch; text-wrap: pretty; } a { color: inherit; } img { display: block; max-width: 100%; height: auto; } ul, ol { padding: 0; list-style: none; }
+:focus-visible { outline: 3px solid var(--duvar); outline-offset: 3px; }
+.sar { padding-inline: var(--kenar); } .izgara { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--ara); }
+.atla { position: absolute; left: 12px; top: -80px; z-index: 30; background: var(--isik); color: var(--duvar); padding: 12px 18px; font-weight: 600; } .atla:focus { top: 12px; }
+.gizli-yazi { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.dugme { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 2px solid var(--duvar); border-radius: var(--kose); background: var(--duvar); color: var(--kagit); font: 600 16px/1 var(--yazi); text-decoration: none; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+.dugme:hover { background: var(--isik); border-color: var(--isik); color: var(--duvar); }
+.dugme.ikincil { background: transparent; color: var(--duvar); } .dugme.ikincil:hover { background: var(--duvar); border-color: var(--duvar); color: var(--kagit); }
+.dugme:disabled { background: var(--pasif); border-color: var(--pasif); color: var(--pasif-yazi); cursor: not-allowed; }
+.alan { display: grid; gap: 6px; } .alan label { font: 600 15px/1.4 var(--yazi); }
+.alan input, .alan select, .alan textarea { width: 100%; min-height: 48px; padding: 11px 13px; border: 1.5px solid var(--notr); border-radius: var(--kose); background: var(--kagit); color: var(--duvar); font: 400 17px/1.4 var(--yazi); }
+.alan textarea { min-height: 150px; resize: vertical; } .alan :is(input, select, textarea):hover { border-color: var(--duvar); } .alan [aria-invalid='true'] { border-color: var(--sicak); box-shadow: inset 0 0 0 1px var(--sicak); }
+.hata { color: var(--sicak); font: var(--kucuk); font-weight: 600; } .hata:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }

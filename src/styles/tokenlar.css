@@ -1,0 +1,7 @@
+/* Stil rehberi: Photoshop'taki stil_rehberi.psd ile ayni degerler */
+:root {
+  --siva: #e9ebe6; --kagit: #ffffff; --duvar: #20261f; --isik: #ffd84a; --bitki: #4f7355; --bitki-koyu: #3a5840; --sicak: #b83a18; --soguk: #bcd6e2; --notr: #565e54; --cizgi: #c5cac0; --pasif: #d3d7cf; --pasif-yazi: #7c8479;
+  --yazi: 'Archivo Variable', Arial, sans-serif;
+  --h1: 800 clamp(36px, 5vw, 64px)/1.05 var(--yazi); --h2: 700 clamp(26px, 2.6vw, 36px)/1.15 var(--yazi); --h3: 700 20px/1.3 var(--yazi); --govde: 400 17px/1.55 var(--yazi); --kucuk: 500 14px/1.45 var(--yazi);
+  --kose: 4px; --ara: 24px; --kenar: max(20px, calc((100vw - 1200px) / 2));
+}
