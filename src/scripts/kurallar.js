@@ -13,7 +13,7 @@ export function karanlikMi(saat, hava) {
  */
 export function kararVer({ saat, hava, derece, oda }) {
   const karanlik = karanlikMi(saat, hava);
-  const evde = IC_ODALAR.includes(oda) || oda === 'teras';
+  const evde = IC_ODALAR.includes(oda) || oda === 'teras' || oda === 'bahce';
 
   // Isik: yalnizca icinde bulunulan oda yanar, cikinca soner
   const isiklar = {};

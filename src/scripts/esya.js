@@ -72,7 +72,9 @@ export function esyaKur({ ekle, zemin, ust, KAT, M, lamba }) {
     o.kutu(E.mermer, 5.04, 0.035, 0.63, 0, 0.86, 0, 0.006); o.kutu(E.celik, 0.62, 0.012, 0.4, 0.4, 0.89, 0.02, 0.005); o.kutu(E.siyah, 0.56, 0.008, 0.34, 0.4, 0.899, 0.02, 0.003); o.sil(E.krom, 0.014, 0.014, 0.3, 0.4, 0.89, -0.23, 12); o.geo(E.krom, new THREE.TorusGeometry(0.085, 0.012, 10, 20, Math.PI).rotateY(Math.PI / 2).translate(0.4, 1.19, -0.145));
     o.kutu(E.ekran, 0.6, 0.008, 0.5, -1.4, 0.895, 0, 0.004); for (const [x, z, r] of [[-1.55, -0.1, 0.1], [-1.25, -0.1, 0.075], [-1.55, 0.13, 0.075], [-1.25, 0.13, 0.1]]) o.geo(E.celik, new THREE.TorusGeometry(r, 0.0025, 6, 32).rotateX(Math.PI / 2).translate(x, 0.905, z));
     o.sil(E.celik, 0.1, 0.1, 0.13, -1.55, 0.905, -0.1); o.sil(E.siyah, 0.02, 0.02, 0.03, -1.55, 1.035, -0.1, 12); o.kutu(E.mese, 0.3, 0.02, 0.2, 1.4, 0.895, 0.05, 0.008); for (let i = 0; i < 3; i++) o.sil(E.seramik, 0.045, 0.045, 0.14 - i * 0.02, 1.9 + i * 0.12, 0.895, -0.15); }
-  { const o = kur(zemin, -9.5, F, -2.95, Math.PI / 2); o.kutu(E.celik, 0.92, 2, 0.68, 0, 0.02, 0, 0.012); for (const s of [-1, 1]) { o.kutu(E.celik, 0.445, 1.2, 0.03, s * 0.23, 0.8, 0.35, 0.01); o.sil(E.krom, 0.011, 0.011, 0.75, s * 0.045, 1.0, 0.39, 12); } o.kutu(E.celik, 0.9, 0.72, 0.03, 0, 0.05, 0.35, 0.01); o.kutu(E.krom, 0.6, 0.018, 0.025, 0, 0.68, 0.385, 0.008); }
+  { const o = kur(zemin, -9.5, F, -2.95, Math.PI / 2); o.kutu(E.celik, 0.92, 0.77, 0.68, 0, 0.02, 0, 0.012); o.kutu(E.celik, 0.92, 1.24, 0.04, 0, 0.78, -0.32, 0.006); o.kutu(E.celik, 0.92, 0.04, 0.68, 0, 1.98, 0, 0.006); for (const s of [-1, 1]) o.kutu(E.celik, 0.04, 1.24, 0.68, s * 0.44, 0.78, 0, 0.006);
+    o.kutu(E.seramik, 0.84, 1.2, 0.02, 0, 0.79, -0.29, 0.002); for (const y of [0.79, 1.1, 1.4, 1.7]) o.kutu(E.seramik, 0.84, 0.016, 0.52, 0, y, -0.03, 0.004);
+    for (let i = 0; i < 4; i++) { o.sil([E.meyve, E.yaprak, E.kagit, E.hardal][i], 0.05, 0.05, 0.2, -0.3 + i * 0.19, 1.116, -0.05); o.top([E.meyve, E.yaprak][i % 2], 0.055, -0.28 + i * 0.18, 0.862, 0.02); } o.kutu(E.kagit, 0.26, 0.1, 0.2, -0.2, 1.416, 0, 0.02); o.kutu(E.hardal, 0.2, 0.07, 0.18, 0.15, 1.416, 0, 0.02); o.sil(E.carsaf, 0.045, 0.045, 0.2, 0.32, 1.416, 0); o.kutu(E.kitap1, 0.3, 0.12, 0.24, 0.1, 1.716, -0.02, 0.02); o.kutu(E.celik, 0.9, 0.72, 0.03, 0, 0.05, 0.35, 0.01); o.kutu(E.krom, 0.6, 0.018, 0.025, 0, 0.68, 0.385, 0.008); }
   { const o = kur(zemin, -7.15, F, 2.2, Math.PI / 2); o.kutu(E.mese, 2.3, 0.86, 0.8, 0, 0, -0.08, 0.008); o.kutu(E.mermer, 2.55, 0.045, 1.08, 0, 0.86, 0.04, 0.008); o.sil(E.saksi, 0.17, 0.09, 0.08, -0.5, 0.905, 0); for (let i = 0; i < 5; i++) o.top(E.meyve, 0.05, -0.5 + Math.cos(i * 1.3) * 0.08, 0.99, Math.sin(i * 1.3) * 0.08);
     for (const x of [-0.8, 0, 0.8]) { o.sil(E.deri, 0.19, 0.18, 0.07, x, 0.62, 0.85); for (let i = 0; i < 4; i++) { const t = i * 1.571 + 0.785; o.sil(E.siyah, 0.012, 0.012, 0.63, x + Math.cos(t) * 0.15, 0, 0.85 + Math.sin(t) * 0.15, 8); } o.geo(E.siyah, new THREE.TorusGeometry(0.15, 0.009, 8, 28).rotateX(Math.PI / 2).translate(x, 0.24, 0.85)); }
     o.sil(E.siyah, 0.06, 0.06, 0.015, 0.85, 0.905, 0); o.sil(E.siyah, 0.008, 0.008, 0.26, 0.85, 0.91, 0, 8); o.sil(lamba('mutfak'), 0.05, 0.1, 0.13, 0.85, 1.14, 0); }
@@ -146,21 +148,46 @@ export function insanKur(sahne) {
   const bacak = [-1, 1].map((s) => { const u = uzuv(s * 0.085, 0.87, 0.078, 0.056, 0.41, 0.4, pantolon, pantolon); p(u.b, ayak, new THREE.CapsuleGeometry(0.042, 0.15, 6, 14).rotateX(Math.PI / 2).scale(1, 0.85, 1), 0, -0.415, 0.055); return u; });
   const kol = [-1, 1].map((s) => { const u = uzuv(s * 0.215, 1.385, 0.05, 0.04, 0.27, 0.25, kazak, kazak); u.a.rotation.z = s * 0.09; p(u.b, ten, new THREE.SphereGeometry(0.038, 14, 12).scale(0.7, 1.3, 1), 0, -0.29, 0); return u; });
 
-  // Vardigi odada ne yapar: yer [x, z], y: kalcanin inecegi yukseklik farki, aci: baktigi yon
-  const POZ = { salon: { yer: [-4.2, 1.35], y: -0.28, aci: Math.PI / 2, tip: 'otur' }, calisma: { yer: [8.35, 1.4], y: -0.31, aci: Math.PI / 2, tip: 'otur', yaz: 1 }, yatak: { yer: [-2.98, 1.3], y: 0.72, aci: Math.PI / 2, tip: 'yat' } };
-  let w = 0, poz = null, bek = 0; const kay = new THREE.Vector3();
+  // Eline aldiklari: sag elde sigara ya da elma
+  const sigara = gr(kol[0].b, 0.012, -0.335, 0.02); p(sigara, m(0xf4f1ea), new THREE.CylinderGeometry(0.0055, 0.0055, 0.08, 10).rotateX(Math.PI / 2), 0, 0, 0.03); const korM = new THREE.MeshStandardMaterial({ color: 0x401208, emissive: 0xff5a1c, emissiveIntensity: 2 }), kor = p(sigara, korM, new THREE.SphereGeometry(0.0075, 10, 8), 0, 0, 0.071), alev = p(sigara, new THREE.MeshBasicMaterial({ color: 0xffc35a }), new THREE.SphereGeometry(0.012, 10, 8).scale(1, 2, 1), 0, 0.012, 0.085);
+  const elma = p(kol[0].b, m(0xb8382c, 0.35), new THREE.SphereGeometry(0.042, 18, 14), 0.02, -0.335, 0.035); sigara.visible = elma.visible = false;
+  const dc = document.createElement('canvas'); dc.width = dc.height = 64; { const c = dc.getContext('2d'), g = c.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, '#fff9'); g.addColorStop(1, '#fff0'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }
+  const dt0 = new THREE.CanvasTexture(dc), duman = Array.from({ length: 22 }, () => { const n = new THREE.Sprite(new THREE.SpriteMaterial({ map: dt0, color: 0xdfe3e4, transparent: true, opacity: 0, depthWrite: false })); n.visible = false; sahne.add(n); return { n, o: 9, v: new THREE.Vector3(), guc: 0 }; });
+  let siraDuman = 0, sayac = 0; const uc = new THREE.Vector3();
+  const tuttur = (kaynak, ileri, guc) => { const s = duman[siraDuman = (siraDuman + 1) % duman.length]; kaynak.getWorldPosition(s.n.position); s.v.set(Math.sin(insan.rotation.y) * ileri + 0.04, 0.16 + Math.random() * 0.06, Math.cos(insan.rotation.y) * ileri); s.o = 0; s.guc = guc; s.n.visible = true; };
+
+  // Vardigi yerde ne yapar: yer [x, z], y: kalcanin inecegi yukseklik farki, aci: baktigi yon
+  const SAG = Math.PI / 2, POZ = {
+    salon: { yer: [-4.2, 1.35], y: -0.28, aci: SAG, tip: 'otur' }, calisma: { yer: [8.35, 1.4], y: -0.31, aci: SAG, tip: 'otur', yaz: 1 }, yatak: { yer: [-2.98, 1.3], y: 0.72, aci: SAG, tip: 'yat' },
+    dolap: { yer: [-8.45, -2.85], y: 0, aci: -SAG, tip: 'ye' }, kiyi: { yer: [15, 30.7], y: 0, aci: 0, tip: 'sigara' }, sezlong: { yer: [13.35, 8.1], y: 0.54, aci: -SAG, tip: 'yat', gunes: 1 }, havuz: { yer: [4.7, 9.4], y: 0.1, aci: SAG, tip: 'yuz' },
+  };
+  let w = 0, poz = null, bek = 0, faz = 0; const kay = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), yumusa = THREE.MathUtils.smoothstep;
   return {
-    insan,
+    insan, bas,
     mesgul: () => w > 0.06, // oturuyorsa once kalkar
+    dolapAcik: () => poz?.tip === 'ye' && w > 0.5 && bek > 0.7 && bek < 3.6,
     guncelle(dt, z, yuruyor, gidecek, oda) {
-      const y = gidecek ? null : POZ[oda]; bek = y ? bek + dt : 0; const hed = y && bek > 0.35 ? 1 : 0; if (hed) poz = y;
+      const y = gidecek ? null : POZ[oda]; bek = y ? bek + dt : 0; let hed = y && bek > 0.35 ? 1 : 0; if (hed && poz !== y) { poz = y; faz = 0; }
+      if (poz?.tip === 'yuz' && w > 0.05) { if (hed) faz += dt * 0.32; else { const f = Math.round(faz / (2 * Math.PI)) * 2 * Math.PI - faz; faz += THREE.MathUtils.clamp(f, -dt, dt); if (Math.abs(f) > 0.08) hed = 1; } } // cikmadan once kenara yuzer
       w += (hed - w) * (1 - Math.exp(-dt * (hed ? 3.2 : 6))); if (w < 0.004 && !hed) w = 0;
-      const e = w * w * (3 - 2 * w), f = z * 7.6, s = yuruyor ? 1 : 0, otur = poz?.tip === 'otur' ? e : 0, yat = poz?.tip === 'yat' ? e : 0;
-      if (poz && w > 0.01) { let d = poz.aci - insan.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); if (hed) insan.rotation.y += d * Math.min(1, dt * 5); kay.set(poz.yer[0] - insan.position.x, 0, poz.yer[1] - insan.position.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), -insan.rotation.y).multiplyScalar(e); kay.y = poz.y * e; } else kay.set(0, 0, 0);
-      govde.position.copy(kay); govde.position.y += s * Math.abs(Math.cos(f)) * 0.025; govde.rotation.x = -1.5708 * yat; govde.rotation.y = s * Math.sin(f) * 0.05;
-      bacak.forEach((b, i) => { const q = f + i * Math.PI; b.a.rotation.x = s * -Math.sin(q) * 0.48 - 1.5 * otur; b.b.rotation.x = s * Math.max(0, Math.cos(q)) * 0.85 + 1.5 * otur; });
-      kol.forEach((k, i) => { const q = f + i * Math.PI; k.a.rotation.x = s * Math.sin(q) * 0.42 - otur * (poz?.yaz ? 0.75 : 0.45) + (1 - s) * Math.sin(z * 1.4) * 0.015; k.b.rotation.x = -(0.16 + s * 0.25 + otur * (poz?.yaz ? 0.85 : 0.75)); });
-      bas.rotation.x = otur * 0.08; bas.rotation.y = (1 - s) * Math.sin(z * 0.5) * 0.18 * (1 - yat);
+      const tip = w > 0 ? poz?.tip : null, e = w * w * (3 - 2 * w), f = z * 7.6, s = yuruyor ? 1 : 0, P = (a) => (tip === a ? e : 0), otur = P('otur'), yat = P('yat'), yuz = P('yuz'), ye = P('ye'), sig = P('sigara');
+      if (poz && w > 0.01) {
+        const yon = tip === 'yuz' && Math.sin(faz) < 0 ? -SAG : poz.aci; let d = yon - insan.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); if (hed) insan.rotation.y += d * Math.min(1, dt * (tip === 'yuz' ? 2.2 : 5));
+        const px = tip === 'yuz' ? 7.6 - 2.9 * Math.cos(faz) : poz.yer[0]; kay.set(px - insan.position.x, 0, poz.yer[1] - insan.position.z).applyAxisAngle(Y, -insan.rotation.y); if (tip === 'yuz') kay.z -= 0.85; kay.multiplyScalar(e); kay.y = poz.y * e + (tip === 'yuz' ? Math.sin(Math.PI * e) * 0.45 + Math.sin(z * 2.3) * 0.025 * e : 0);
+      } else kay.set(0, 0, 0);
+      govde.position.copy(kay); govde.position.y += s * Math.abs(Math.cos(f)) * 0.025; govde.rotation.x = -1.5708 * yat + 1.46 * yuz; govde.rotation.y = s * Math.sin(f) * 0.05; govde.rotation.z = yuz * Math.sin(z * 3.4) * 0.16;
+      bacak.forEach((b, i) => { const q = f + i * Math.PI; b.a.rotation.x = s * -Math.sin(q) * 0.48 - 1.5 * otur + yuz * Math.sin(z * 9 + i * Math.PI) * 0.2; b.b.rotation.x = s * Math.max(0, Math.cos(q)) * 0.85 + 1.5 * otur + yuz * 0.15; });
+      // Agza goturme: 6 saniyede bir nefes, yerken daha sik
+      const tur = sig ? (bek % 6) / 6 : ((bek - 3.6) % 2.4) / 2.4, agiz = sig ? yumusa(tur, 0.05, 0.2) - yumusa(tur, 0.42, 0.56) : ye && bek > 3.6 && bek < 12 ? yumusa(tur, 0.1, 0.35) - yumusa(tur, 0.6, 0.85) : 0, uzan = ye ? yumusa(bek, 0.4, 1) - yumusa(bek, 2, 2.8) : 0;
+      kol.forEach((k, i) => {
+        const q = f + i * Math.PI, sag = i === 0 ? 1 : 0, tut = sag * (sig + (ye && bek > 2 && bek < 12 ? ye : 0)), kulac = z * 3.4 + i * Math.PI;
+        k.a.rotation.x = s * Math.sin(q) * 0.42 - otur * (poz?.yaz ? 0.75 : 0.45) + (1 - s) * Math.sin(z * 1.4) * 0.015 - tut * (0.25 + agiz * 0.8) - ye * uzan * (sag ? 1.35 : 1.1) - yuz * (kulac % (2 * Math.PI)); k.a.rotation.z = (i ? 1 : -1) * (0.09 + (poz?.gunes ? yat * 0.5 : 0));
+        k.b.rotation.x = -(0.16 + s * 0.25 + otur * (poz?.yaz ? 0.85 : 0.75) + tut * (0.75 + agiz * 1.5)) * (1 - yuz * 0.6) ; k.b.rotation.z = tut * agiz * 0.72;
+      });
+      bas.rotation.x = otur * 0.08 - yuz * 0.75 - agiz * 0.06; bas.rotation.y = (1 - s) * Math.sin(z * 0.5) * 0.18 * (1 - yat) * (1 - agiz);
+      sigara.visible = sig > 0.6; alev.visible = bek < 2.2; korM.emissiveIntensity = 1.6 + agiz * 5; elma.visible = ye > 0.5 && bek > 1.7 && bek < 12; elma.scale.setScalar(1 - yumusa(bek, 4, 12) * 0.65);
+      if (sig > 0.6 && bek > 1.5) { sayac += dt; if (sayac > 0.34) { sayac = 0; tuttur(kor, 0.02, 0.35); } if (tur > 0.5 && tur < 0.68 && Math.random() < dt * 16) tuttur(bas, 0.38, 0.6); }
+      for (const o of duman) { if (!o.n.visible) continue; o.o += dt; o.n.position.addScaledVector(o.v, dt); o.v.multiplyScalar(1 - dt * 0.35); o.n.scale.setScalar(0.04 + o.o * 0.13); o.n.material.opacity = o.guc * Math.min(1, o.o * 5) * Math.max(0, 1 - o.o / 2.8); if (o.o > 2.8) o.n.visible = false; }
     },
   };
 }
