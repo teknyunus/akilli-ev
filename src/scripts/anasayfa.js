@@ -59,4 +59,9 @@ async function baslat() {
 }
 // Once sayfa cizilsin, 3D sonra gelsin
 const sonra = () => ('requestIdleCallback' in window ? requestIdleCallback(baslat, { timeout: 1500 }) : setTimeout(baslat, 400));
-document.readyState === 'complete' ? sonra() : addEventListener('load', sonra, { once: true });
+// Telefonda 3D ilk dokunusta yuklenir: sayfa hazir gorselle hemen acilir, pil ve veri bosa gitmez. Kuraldan ya da odadan gelen baglanti beklemez.
+if (matchMedia('(max-width: 767px)').matches && !location.search) {
+  const sahne = document.querySelector('.sahne'), olaylar = ['pointerdown', 'keydown', 'input'];
+  const ilk = () => { olaylar.forEach((o) => sahne.removeEventListener(o, ilk)); ipucu.textContent = m.yukleniyor; setTimeout(baslat, 60); };
+  ipucu.textContent = m.dokunAc; olaylar.forEach((o) => sahne.addEventListener(o, ilk)); guncelle();
+} else document.readyState === 'complete' ? sonra() : addEventListener('load', sonra, { once: true });
