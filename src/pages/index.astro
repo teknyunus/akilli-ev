@@ -4,6 +4,8 @@ import '../styles/sahne.css';
 const duraklar = [['gol', 'Göl kıyısı'], ['teras', 'Teras'], ['salon', 'Salon'], ['antre', 'Antre'], ['mutfak', 'Mutfak'], ['calisma', 'Çalışma'], ['yatak', 'Yatak odası'], ['banyo', 'Banyo'], ['ust', 'Üst kat planı'], ['zemin', 'Zemin kat planı'], ['garaj', 'Garaj'], ['giris', 'Giriş']];
 const havalar = [['gunesli', 'Güneşli'], ['yagmurlu', 'Yağmurlu'], ['karli', 'Karlı']];
 const durumlar = [['kombi', 'Kombi'], ['isik', 'Işıklar'], ['perde', 'Perdeler'], ['kapi', 'Dış kapı'], ['panel', 'Güneş paneli']];
+// Adresin sonuna ?efektler yazilinca acilir: her efektin farkini gostermek icin
+const efektler = [['noise', 'Procedural noise'], ['normal', 'Normal mapping'], ['roughness', 'Roughness map'], ['ao', 'Ambient occlusion'], ['golge', 'Soft shadows'], ['yagmur', 'Rain particles'], ['kar', 'Snow particles'], ['ssr', 'Screen space reflection'], ['blur', 'Motion blur']];
 ---
 <!doctype html>
 <html lang="tr">
@@ -28,6 +30,10 @@ const durumlar = [['kombi', 'Kombi'], ['isik', 'Işıklar'], ['perde', 'Perdeler
           </details>
           <dl class="kose durum">{durumlar.map(([k, a]) => <div><dt>{a}</dt><dd id={`d-${k}`}></dd></div>)}</dl>
           <nav class="kose duraklar" aria-label="Evin bölümleri">{duraklar.map(([k, a]) => <button type="button" data-k={k}>{a}</button>)}</nav>
+          <fieldset class="kose efektler" hidden>
+            <legend>Efektler</legend>
+            {efektler.map(([k, a]) => <label><input type="checkbox" value={k} checked />{a}</label>)}
+          </fieldset>
           <p class="kose ipucu">Kaydırarak evi gez, sürükleyerek etrafına bak</p>
         </div>
       </section>
@@ -82,6 +88,10 @@ const durumlar = [['kombi', 'Kombi'], ['isik', 'Işıklar'], ['perde', 'Perdeler
         $('#derece').value = kosul.derece; guncelle();
       });
       serit.addEventListener('click', (e) => duragaGit(e.target.dataset.k));
+      if (new URLSearchParams(location.search).has('efektler')) {
+        $('.efektler').hidden = false; $('.durum').hidden = true;
+        $('.efektler').addEventListener('change', (e) => ev.efekt(e.target.value, e.target.checked));
+      }
       durakIsaretle('gol'); guncelle(); kaydi();
       if (import.meta.env.DEV) window.ev = ev;
     </script>

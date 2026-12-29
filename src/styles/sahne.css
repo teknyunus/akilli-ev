@@ -31,6 +31,12 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px 
 dt { color: #5d655b; white-space: nowrap; }
 dd { margin: 0; font-weight: 700; text-align: right; }
 
+.efektler { left: 20px; bottom: 20px; width: 340px; padding: 10px 18px; border: 0; background: #e9ebe6; }
+.efektler[hidden], .durum[hidden] { display: none; }
+.efektler legend { float: left; width: 100%; font-weight: 700; }
+.efektler label { display: flex; align-items: center; gap: 12px; clear: both; min-height: 32px; cursor: pointer; }
+.efektler input { width: 20px; height: 20px; margin: 0; flex: none; }
+
 .duraklar { right: 20px; bottom: 20px; width: 320px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; background: #e9ebe6; }
 .duraklar button { text-align: left; }
 .ipucu { left: 50%; bottom: 20px; transform: translateX(-50%); padding: 10px 16px; background: #ffd84a; font-weight: 600; transition: opacity 0.3s; pointer-events: none; text-align: center; }
