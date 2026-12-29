@@ -1,0 +1,31 @@
+---
+import Duzen from '../components/Duzen.astro';
+import Dugme from '../components/Dugme.astro';
+import { METIN } from '../metin.js';
+const { dil } = Astro.props, m = METIN[dil].iletisim;
+---
+<Duzen dil={dil} sayfa="iletisim">
+  <div class="sar izgara sayfa">
+    <div class="sol"><h1>{m.h1}</h1><p>{m.giris}</p><p class="not">{m.not}</p></div>
+    <form novalidate data-hata={JSON.stringify(m.hata)}>
+      <div class="alan"><label for="ad">{m.ad}</label><input id="ad" name="ad" autocomplete="name" required aria-describedby="h-ad" /><p class="hata" id="h-ad"></p></div>
+      <div class="alan"><label for="posta">{m.posta}</label><input id="posta" name="posta" type="email" autocomplete="email" required aria-describedby="h-posta" /><p class="hata" id="h-posta"></p></div>
+      <div class="alan"><label for="konu">{m.konu}</label><select id="konu" name="konu" required aria-describedby="h-konu"><option value="">{m.sec}</option>{m.konular.map((k) => <option>{k}</option>)}</select><p class="hata" id="h-konu"></p></div>
+      <div class="alan"><label for="mesaj">{m.mesaj}</label><textarea id="mesaj" name="mesaj" required aria-describedby="h-mesaj"></textarea><p class="hata" id="h-mesaj"></p></div>
+      <Dugme type="submit">{m.gonder}</Dugme>
+    </form>
+    <div class="tamam" tabindex="-1" hidden><h2>{m.tamamBaslik}</h2><p>{m.tamam}</p><Dugme class="yeni" ikincil>{m.yeni}</Dugme></div>
+  </div>
+</Duzen>
+<script>
+  const f = document.querySelector('form'), t = document.querySelector('.tamam'), H = JSON.parse(f.dataset.hata);
+  const iyi = { ad: (v) => v.trim().length > 1, posta: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()), konu: (v) => !!v, mesaj: (v) => v.trim().length >= 10 };
+  const bak = (k) => { const e = f.elements[k], o = iyi[k](e.value); e.setAttribute('aria-invalid', String(!o)); document.getElementById('h-' + k).textContent = o ? '' : H[k]; return o; };
+  for (const k in iyi) { f.elements[k].addEventListener('blur', (e) => e.target.value && bak(k)); f.elements[k].addEventListener('input', (e) => e.target.getAttribute('aria-invalid') === 'true' && bak(k)); }
+  f.addEventListener('submit', (e) => { e.preventDefault(); const kotu = Object.keys(iyi).filter((k) => !bak(k)); if (kotu.length) return f.elements[kotu[0]].focus(); f.hidden = true; t.hidden = false; t.focus(); });
+  document.querySelector('.yeni').addEventListener('click', () => { f.reset(); for (const k in iyi) f.elements[k].removeAttribute('aria-invalid'); t.hidden = true; f.hidden = false; f.elements.ad.focus(); });
+</script>
+<style>
+  .sayfa { padding-block: 56px 96px; } .sol { grid-column: 1 / 6; } .sol p { margin-top: 16px; font-size: 19px; max-width: 34ch; } .sol .not { font: var(--kucuk); font-size: 15px; color: var(--notr); } form, .tamam { grid-column: 7 / 13; } form { display: grid; gap: 22px; } form[hidden], .tamam[hidden] { display: none; } form :global(.dugme) { justify-self: start; } .tamam:focus { outline: none; } .tamam p { margin: 10px 0 24px; }
+  @media (max-width: 767px) { .sayfa { padding-block: 28px 56px; row-gap: 32px; } .sol, form, .tamam { grid-column: 1 / -1; } form :global(.dugme) { justify-self: stretch; } }
+</style>

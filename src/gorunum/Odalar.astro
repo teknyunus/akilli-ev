@@ -1,0 +1,35 @@
+---
+import Duzen from '../components/Duzen.astro';
+import Dugme from '../components/Dugme.astro';
+import Resim from '../components/Resim.astro';
+import KatPlani from '../components/KatPlani.astro';
+import { METIN, adres } from '../metin.js';
+const { dil } = Astro.props, m = METIN[dil].odalar;
+---
+<Duzen dil={dil} sayfa="odalar">
+  <div class="sar izgara tepe"><h1>{m.h1}</h1><p>{m.giris}</p></div>
+  <div class="sar izgara">
+    <nav class="plan" aria-label={m.plan}><KatPlani kat={0} ad={m.kat[0]} secenekler={m.liste} /><KatPlani kat={1} ad={m.kat[1]} secenekler={m.liste} /></nav>
+    <div class="odalar">
+      {Object.entries(m.liste).map(([k, [ad, yazi, kendi, sen, alt]], i) => (
+        <section id={k} aria-labelledby={`b-${k}`}>
+          <Resim ad={`oda-${k}`} boylar={[640, 1200]} en={1200} boy={800} sizes="(max-width: 767px) 100vw, 690px" alt={alt} acele={i === 0} />
+          <h2 id={`b-${k}`}>{ad}</h2><p>{yazi}</p>
+          <div class="iki"><div><h3>{m.kendi}</h3><ul>{kendi.map((x) => <li>{x}</li>)}</ul></div><div><h3>{m.sen}</h3><ul>{sen.map((x) => <li>{x}</li>)}</ul></div></div>
+          <Dugme href={`${adres('ana', dil)}?oda=${k}`} ikincil aria-label={`${m.git}: ${ad}`}>{m.git}</Dugme>
+        </section>
+      ))}
+    </div>
+  </div>
+</Duzen>
+<script>
+  // Okunan oda planda yanar
+  const isaret = (k) => document.querySelectorAll('.plan [data-oda]').forEach((a) => { const on = a.dataset.oda === k; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
+  const izle = new IntersectionObserver((l) => l.forEach((e) => e.isIntersecting && isaret(e.target.id)), { rootMargin: '-35% 0px -60% 0px' }); document.querySelectorAll('.odalar section').forEach((s) => izle.observe(s)); isaret(location.hash.slice(1) || 'salon');
+</script>
+<style>
+  .tepe { padding-block: 56px 48px; align-items: end; } h1 { grid-column: 1 / 8; } .tepe p { grid-column: 8 / 13; font-size: 19px; }
+  .plan { grid-column: 1 / 6; position: sticky; top: 24px; align-self: start; } .odalar { grid-column: 6 / 13; padding-bottom: 96px; } section { scroll-margin-top: 24px; } section + section { margin-top: 80px; } section :global(img) { width: 100%; border-radius: var(--kose); background: var(--cizgi); }
+  h2 { margin: 22px 0 8px; } .iki { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 22px 0 24px; } .iki h3 { font-size: 16px; padding-bottom: 8px; border-bottom: 1.5px solid var(--duvar); } .iki li { padding: 9px 0; border-bottom: 1px solid var(--cizgi); font-size: 16px; line-height: 1.4; }
+  @media (max-width: 767px) { .tepe { padding-block: 28px; row-gap: 12px; } h1, .tepe p, .plan, .odalar { grid-column: 1 / -1; } .plan { position: static; margin-bottom: 40px; } section + section { margin-top: 56px; } .iki { grid-template-columns: 1fr; } section :global(.dugme) { width: 100%; } }
+</style>

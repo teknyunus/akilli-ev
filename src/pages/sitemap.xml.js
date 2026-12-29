@@ -1,0 +1,3 @@
+import { YOL, adres } from '../metin.js';
+export const GET = ({ site }) => { const t = (p, d) => new URL(adres(p, d), site).href, l = Object.keys(YOL).filter((p) => p !== 'yok');
+  return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + l.flatMap((p) => ['tr', 'en'].map((d) => `  <url><loc>${t(p, d)}</loc>${['tr', 'en'].map((x) => `<xhtml:link rel="alternate" hreflang="${x}" href="${t(p, x)}"/>`).join('')}</url>`)).join('\n') + '\n</urlset>\n', { headers: { 'content-type': 'application/xml' } }); };

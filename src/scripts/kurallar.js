@@ -11,7 +11,7 @@ export function karanlikMi(saat, hava) {
 /**
  * @param {{saat:number, hava:'gunesli'|'yagmurlu'|'karli', derece:number, oda:string}} kosul
  */
-export function kararVer({ saat, hava, derece, oda }) {
+export function kararVer({ saat, hava, derece, oda }, kurallar = []) {
   const karanlik = karanlikMi(saat, hava);
   const evde = IC_ODALAR.includes(oda) || oda === 'teras' || oda === 'bahce';
 
@@ -43,5 +43,21 @@ export function kararVer({ saat, hava, derece, oda }) {
   else if (sicakGunes) baslik = 'sicak';
   else if (karanlik) baslik = 'aksam';
 
-  return { karanlik, evde, isiklar, kombi, klima, perde, pencere, kilit: karanlik || !evde, panel, baslik };
+  const k = { karanlik, evde, isiklar, kombi, klima, perde, pencere, kilit: karanlik || !evde, panel, baslik };
+  for (const r of kurallar) {
+    if (!r.acik || !uyuyor(r, { saat, hava, derece })) continue;
+    k.baslik = 'senin';
+    if (r.is === 'kombi') k.kombi = +r.isDeger;
+    if (r.is === 'perde') k.perde = r.isDeger;
+    if (r.is === 'isik') for (const o of IC_ODALAR) k.isiklar[o] = r.isDeger === 'yak' && o !== 'merdiven';
+    if (r.is === 'kapi') k.kilit = r.isDeger === 'kilitle';
+  }
+  return k;
 }
+
+export const uyuyor = (r, { saat, hava, derece }) => ({ hava: () => hava === r.deger, alt: () => derece <= +r.deger, ust: () => derece >= +r.deger, saat: () => saat >= +r.deger })[r.tip]();
+
+// Kurallar yalnizca ziyaretcinin tarayicisinda saklanir
+const ANAHTAR = 'hanece-kurallar';
+export function kurallariOku() { try { const l = JSON.parse(localStorage.getItem(ANAHTAR)); return Array.isArray(l) ? l.filter((r) => ['hava', 'alt', 'ust', 'saat'].includes(r.tip)) : []; } catch { return []; } }
+export function kurallariYaz(l) { try { localStorage.setItem(ANAHTAR, JSON.stringify(l)); return true; } catch { return false; } }

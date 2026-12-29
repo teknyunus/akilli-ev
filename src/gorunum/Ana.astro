@@ -1,0 +1,62 @@
+---
+// Ana sayfa: tam ekran 3D ev. Kamera serbest; yaklasinca cati acilir, uzaklasinca kapanir.
+import '../styles/sahne.css';
+import Duzen from '../components/Duzen.astro';
+import Dugme from '../components/Dugme.astro';
+import { METIN, adres, dosya } from '../metin.js';
+const { dil } = Astro.props, m = METIN[dil].ana;
+const odalar = ['salon', 'mutfak', 'antre', 'calisma', 'yatak', 'banyo', 'hol', 'garaj', 'teras', 'dolap', 'havuz', 'sezlong', 'kiyi', 'disari'];
+// Adresin sonuna ?efektler yazilinca acilir: her efektin farkini gostermek icin
+const efektler = [['noise', 'Procedural noise'], ['normal', 'Normal mapping'], ['roughness', 'Roughness map'], ['ao', 'Ambient occlusion'], ['golge', 'Soft shadows'], ['yagmur', 'Rain particles'], ['kar', 'Snow particles'], ['ssr', 'Screen space reflection'], ['blur', 'Motion blur']];
+---
+<Duzen dil={dil} sayfa="ana" saydam>
+  <link slot="head" rel="preload" as="image" type="image/webp" href={dosya('gorsel/ev-mobil-780.webp')} media="(max-width: 767px)" fetchpriority="high" />
+  <section class="sahne">
+    <picture class="ilk"><source media="(max-width: 767px)" srcset={dosya('gorsel/ev-mobil-780.webp')} width="780" height="1688" /><img src={dosya('gorsel/ev-karli-1600.webp')} width="1600" height="900" alt={METIN[dil].senaryolar.gorsel.karli} fetchpriority="high" /></picture>
+    <canvas tabindex="0" role="application" aria-label={m.tuval}></canvas>
+    <div class="sag">
+    <details class="kose kosullar">
+      <summary aria-label={m.ayar}><span id="ozetSaat">19.45</span><span id="ozetDerece">−4°</span><span id="ozetHava">{m.havalar.karli}</span></summary>
+      <div class="govde">
+        <div class="satir"><label for="saat">{m.saat}</label><output id="saatYazi" for="saat"></output></div>
+        <input id="saat" type="range" min="0" max="23.75" step="0.25" value="19.75" />
+        <div class="satir"><label for="derece">{m.disarisi}</label><output id="dereceYazi" for="derece"></output></div>
+        <input id="derece" type="range" min="-15" max="40" value="-4" />
+        <div class="hava" id="hava" role="group" aria-label={m.hava}>{Object.entries(m.havalar).map(([k, a]) => <button type="button" data-k={k}>{a}</button>)}</div>
+        <button type="button" id="akit" aria-pressed="false">{m.akit}</button>
+      </div>
+    </details>
+    <details class="kose kosullar kedi">
+      <summary aria-label={m.kedi.ayar}><span>Hürrem</span><span id="ozetMama"></span></summary>
+      <div class="govde">
+        {[['ogun1', 5, 12], ['ogun2', 16, 22]].map(([k, a, b]) => <div class="satir sec"><label for={k}>{m.kedi[k]}</label><select id={k}>{Array.from({ length: b - a + 1 }, (_, i) => a + i).map((s) => <option value={s}>{String(s).padStart(2, '0') + (dil === 'tr' ? '.00' : ':00')}</option>)}</select></div>)}
+        <div class="satir"><label for="gram">{m.kedi.miktar}</label><output id="gramYazi" for="gram"></output></div>
+        <input id="gram" type="range" min="10" max="70" step="5" value="40" />
+        <div class="satir"><span>{m.kedi.su} <small>{m.kedi.suNot}</small></span><b id="suYazi"></b></div>
+        <button type="button" id="mamaVer">{m.kedi.ver}</button><p class="gizli-yazi" role="status" id="mamaBildir"></p>
+      </div>
+    </details>
+    </div>
+    <div class="kose odalar" role="group" aria-label={m.gonder}>{odalar.map((k) => <button type="button" data-k={k}>{m.yer[k]}</button>)}</div>
+    <div class="kose durum"><h1 aria-live="polite">{m.manset.kar.replace('{}', '23')}</h1><dl>{Object.entries(m.durum).map(([k, a]) => <div><dt>{a}</dt><dd id={`d-${k}`}></dd></div>)}</dl></div>
+    <div class="kose katlar" role="group" aria-label={m.kat} hidden><button type="button" data-kat="0">{m.alt}</button><button type="button" data-kat="1">{m.ust}</button></div>
+    <fieldset class="kose efektler" hidden><legend>Efektler</legend>{efektler.map(([k, a]) => <label><input type="checkbox" value={k} checked />{a}</label>)}</fieldset>
+    <p class="kose ipucu" role="status">{m.yukleniyor}</p>
+    <button type="button" class="kose evdon" hidden>{m.evdon}</button>
+    <a class="kose asagi" href="#nasil">{m.asagi}</a>
+    <p class="yunus" data-kim="yunus" aria-hidden="true"><b>Yunus</b><span></span></p>
+    <p class="yunus" data-kim="hurrem" aria-hidden="true"><b>Hürrem</b><span></span></p>
+    <span class="kose etiket" aria-hidden="true" hidden></span>
+  </section>
+  <section id="nasil" class="nasil sar izgara">
+    <h2>{m.altBaslik}</h2>
+    <dl>{m.uc.map(([b, a]) => <div><dt>{b}</dt><dd>{a}</dd></div>)}</dl>
+    <div class="git"><Dugme href={adres('senaryolar', dil)}>{m.kuralYaz}</Dugme><Dugme href={adres('odalar', dil)} ikincil>{m.odalaraBak}</Dugme></div>
+  </section>
+  <script is:inline type="application/json" id="metin" set:html={JSON.stringify(m)} />
+</Duzen>
+<script>import '../scripts/anasayfa.js';</script>
+<style>
+  .nasil { padding-block: 88px; } h2 { grid-column: 1 / 6; } .nasil dl { grid-column: 7 / 13; } .nasil dl div { padding: 22px 0; border-top: 1.5px solid var(--duvar); } .nasil dt { font: var(--h3); } .nasil dd { margin: 4px 0 0; max-width: 56ch; } .git { grid-column: 7 / 13; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+  @media (max-width: 767px) { .nasil { padding-block: 56px; } h2, .nasil dl, .git { grid-column: 1 / -1; } h2 { margin-bottom: 24px; } .git > :global(*) { flex: 1 1 100%; } }
+</style>

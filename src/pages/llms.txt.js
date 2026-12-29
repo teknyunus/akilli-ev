@@ -1,0 +1,2 @@
+import { METIN, YOL, adres } from '../metin.js';
+export const GET = ({ site }) => new Response(['# Hanece', '', '> ' + METIN.tr.ortak.altYazi + ' ' + METIN.en.ortak.altYazi, '', ...['tr', 'en'].flatMap((d) => [d === 'tr' ? '## Sayfalar' : '## Pages (English)', '', ...Object.keys(YOL).filter((p) => p !== 'yok').map((p) => `- [${METIN[d][p].baslik}](${new URL(adres(p, d), site).href}): ${METIN[d][p].aciklama}`), '']), '## Evin kuralları', '', ...METIN.tr.senaryolar.hazir.map(([a]) => '- ' + a), ''].join('\n'), { headers: { 'content-type': 'text/plain; charset=utf-8' } });
