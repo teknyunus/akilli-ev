@@ -284,6 +284,7 @@ export function evKur(kanvas, { azHareket = false, odaDegisti = () => {}, gorunu
   // Tekerlek/iki parmak: yaklas-uzaklas (imlecin oldugu yere). Surukle: don. Sag tus ya da iki parmak: kaydir.
   kanvas.style.touchAction = 'none';
   const K = { x: 2.2, y: 1.6, z: 3, yon: 0.324, egim: 0.266, uzak: 55 }, H = { ...K };
+  const D = { canli: false, hiz: null }; // dokunma: parmak ekranda mi, birakinca kayma hizi (piksel/sn)
   let ilgi = true, uzakta = false, yakin = false, kat = 0, sonKat = 0;
   const carpan = () => THREE.MathUtils.clamp(1.3 / kamera.aspect, 1, 1.35), isin = new THREE.Raycaster();
   function gorunumAyarla(y) {
@@ -293,25 +294,26 @@ export function evKur(kanvas, { azHareket = false, odaDegisti = () => {}, gorunu
   }
   function katSec(k) { kat = k; gorunumDegisti({ yakin, kat, uzakta }); }
   const isinKur = (cx, cy) => { const r = kanvas.getBoundingClientRect(); isin.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, 1 - ((cy - r.top) / r.height) * 2), kamera); };
-  function yaklas(oran, cx, cy) {
-    ilgi = false; const yeni = THREE.MathUtils.clamp(H.uzak * oran, 2.4, 75); let r = yeni / H.uzak; if (oran < 1 && r > 0.995) r = 0.88; H.uzak = yeni; // en yakindayken tekerlek ileri yurutur
+  function yaklas(oran, cx, cy, dokunma = false) {
+    ilgi = false; const yeni = THREE.MathUtils.clamp(H.uzak * oran, 2.4, 75); let r = yeni / H.uzak; if (!dokunma && oran < 1 && r > 0.995) r = 0.88; H.uzak = yeni; // en yakindayken tekerlek ileri yurutur
     if (cx !== undefined) { // imlecin gosterdigi nokta ekranda yerinde kalir; ufka bakiyorsa o yone gider
       isinKur(cx, cy); const o = isin.ray.origin, d = isin.ray.direction, t = Math.min(d.y < -0.02 ? (H.y - o.y) / d.y : 1e9, yeni * carpan() * 1.9);
       H.x += (o.x + d.x * t - H.x) * (1 - r); H.z += (o.z + d.z * t - H.z) * (1 - r);
     }
     sinirla();
   }
-  const odayaBak = (o) => { const r = ODALAR[o]; if (!r) return; Object.assign(H, { x: (r.x[0] + r.x[1]) / 2, z: (r.z[0] + r.z[1]) / 2 + 0.6, yon: 0.4, egim: 0.85, uzak: 12 }); sinirla(); katSec(r.kat); };
-  const evDon = () => { Object.assign(H, { x: 2.2, z: 3, yon: 0.324, egim: 0.266, uzak: 55 }); sinirla(); };
+  const odayaBak = (o) => { const r = ODALAR[o]; if (!r) return; D.hiz = null; D.canli = false; Object.assign(H, { x: (r.x[0] + r.x[1]) / 2, z: (r.z[0] + r.z[1]) / 2 + 0.6, yon: 0.4, egim: 0.85, uzak: 12 }); sinirla(); katSec(r.kat); };
+  const evDon = () => { D.hiz = null; D.canli = false; Object.assign(H, { x: 2.2, z: 3, yon: 0.324, egim: 0.266, uzak: 55 }); sinirla(); };
   function sinirla() {
     H.x = THREE.MathUtils.clamp(H.x, -60, 62); H.z = THREE.MathUtils.clamp(H.z, -62, 66); H.egim = THREE.MathUtils.clamp(H.egim, 0.03, 1.5);
     const evde = H.x > -13 && H.x < 19 && H.z > -12 && H.z < 7.5; gorunumAyarla(evde && H.uzak < (yakin ? 36 : 31)); const u = Math.hypot(H.x - 2, H.z - 3) > 24; if (u !== uzakta) { uzakta = u; gorunumDegisti({ yakin, kat, uzakta }); }
   }
   const don = (dx, dy) => { ilgi = false; H.yon -= dx; H.egim += dy; sinirla(); };
-  const kaydir = (dx, dy) => { ilgi = false; const o = (2 * K.uzak * carpan() * Math.tan((kamera.fov * Math.PI) / 360)) / kanvas.clientHeight, s = Math.sin(H.yon), c = Math.cos(H.yon); dy /= Math.max(0.3, Math.sin(K.egim)); H.x -= (dx * c + dy * s) * o; H.z -= (dy * c - dx * s) * o; sinirla(); };
+  const kaydir = (dx, dy, taban = 0.3) => { ilgi = false; const o = (2 * K.uzak * carpan() * Math.tan((kamera.fov * Math.PI) / 360)) / kanvas.clientHeight, s = Math.sin(H.yon), c = Math.cos(H.yon); dy /= Math.max(taban, Math.sin(K.egim)); H.x -= (dx * c + dy * s) * o; H.z -= (dy * c - dx * s) * o; sinirla(); };
   function kameraKoy(dt) {
     H.y = yakin ? (kat ? KAT + 0.7 : 0.7) : 1.6; const e = azHareket || ilk ? 1 : 1 - Math.exp(-7 * dt);
-    for (const a in K) K[a] += (H[a] - K[a]) * e;
+    const ed = azHareket || ilk || !D.canli ? e : 1 - Math.exp(-22 * dt); // parmak degerken kamera geriden gelmez; egim ve kat gecisi yumusak kalir
+    for (const a in K) K[a] += (H[a] - K[a]) * (a === 'egim' || a === 'y' ? e : ed);
     const u = K.uzak * carpan(), eg = Math.max(K.egim, Math.asin(THREE.MathUtils.clamp((0.5 - K.y) / u, -1, 1)));
     kamera.position.set(K.x + u * Math.sin(K.yon) * Math.cos(eg), K.y + u * Math.sin(eg), K.z + u * Math.cos(K.yon) * Math.cos(eg));
     kamera.lookAt(K.x, K.y, K.z); kamera.fov = kamera.aspect < 1 ? 50 : 35; kamera.updateProjectionMatrix();
@@ -347,17 +349,51 @@ export function evKur(kanvas, { azHareket = false, odaDegisti = () => {}, gorunu
   }
   const parmak = new Map(); let yol = 0, ikili = null;
   const cift = () => { const [a, b] = [...parmak.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, u: Math.hypot(a.x - b.x, a.y - b.y), aci: Math.atan2(b.y - a.y, b.x - a.x) }; };
-  kanvas.addEventListener('wheel', (e) => { e.preventDefault(); const d = THREE.MathUtils.clamp(e.deltaY * (e.deltaMode ? 30 : 1), -160, 160); yaklas(Math.exp(d * (e.ctrlKey ? 0.008 : 0.0016)), e.clientX, e.clientY); ustunde(null); }, { passive: false });
+  kanvas.addEventListener('wheel', (e) => { e.preventDefault(); const d = THREE.MathUtils.clamp(e.deltaY * (e.deltaMode ? 30 : 1), -160, 160); yaklas(Math.exp(d * (e.ctrlKey ? 0.008 : 0.0016)), e.clientX, e.clientY); ustunde(null); D.hiz = null; D.canli = false; }, { passive: false });
   kanvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  kanvas.addEventListener('pointerdown', (e) => { kanvas.setPointerCapture(e.pointerId); parmak.set(e.pointerId, { x: e.clientX, y: e.clientY, sag: e.button > 0 || e.shiftKey || e.ctrlKey }); if (parmak.size === 1) yol = 0; ikili = parmak.size === 2 ? cift() : null; });
+
+  // Dokunma ayri islenir, fare yolu degismez. Tek parmak: gez (birakinca biraz kayar). Iki parmak: yaklas, kaydir, cevir; ikisi birlikte yukari-asagi: egim.
+  const dokun = new Map(), ESIK = 10, TABAN = 0.5; let tut = null;
+  const orta = () => { const l = [...dokun.values()].slice(0, 2), [a, b] = l; return b ? { n: 2, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, u: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), aci: Math.atan2(b.y - a.y, b.x - a.x) } : { n: 1, x: a.x, y: a.y }; };
+  const acil = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  function dokunBasla(cok) { const o = orta(); tut = { ilk: o, son: o, kip: null, cevir: false, cok, vx: 0, vy: 0 }; }
+  function dokunIsle(dt) { // karede bir kez: iki parmagin olaylari birlikte islenir, titreme olmaz
+    if (!dokun.size) { if (D.hiz) { const h = D.hiz, a = Math.exp(-4.5 * dt); kaydir(h.x * dt, h.y * dt, TABAN); h.x *= a; h.y *= a; if (Math.hypot(h.x, h.y) < 15) D.hiz = null; } return; }
+    const y = orta(), { ilk: b, son: s } = tut;
+    if (!tut.kip) {
+      const yol = Math.hypot(y.x - b.x, y.y - b.y);
+      if (y.n === 1) { if (yol < ESIK) return; tut.kip = 'gez'; }
+      else {
+        const acilma = Math.abs(y.u - b.u), donme = Math.abs(acil(y.aci - b.aci)) * b.u * 0.5; if (Math.max(yol, acilma, donme) < ESIK) return;
+        tut.kip = Math.abs(y.y - b.y) > 1.5 * Math.max(acilma, donme, Math.abs(y.x - b.x)) ? 'egim' : 'yaklas';
+      }
+      tut.cok ||= y.n === 2; tut.son = y; ustunde(null); return;
+    }
+    const dx = y.x - s.x, dy = y.y - s.y; tut.son = y;
+    if (tut.kip === 'gez') { const k = 1 - Math.exp(-dt * 25); tut.vx += (dx / dt - tut.vx) * k; tut.vy += (dy / dt - tut.vy) * k; if (dx || dy) kaydir(dx, dy, TABAN); return; }
+    if (tut.kip === 'egim') { don(0, dy * 0.005); return; }
+    if (y.u !== s.u) yaklas(s.u / y.u, y.x, y.y, true);
+    if (dx || dy) kaydir(dx, dy, TABAN);
+    if (tut.cevir) don(-acil(y.aci - s.aci), 0); else if (Math.abs(acil(y.aci - b.aci)) > 0.16) tut.cevir = true; // kucuk bilek oynamasi evi dondurmez
+  }
+  function dokunBas(e) { kanvas.setPointerCapture(e.pointerId); if (dokun.size) dokunIsle(0.016); const cok = dokun.size > 0; dokun.set(e.pointerId, { x: e.clientX, y: e.clientY }); D.hiz = null; D.canli = true; dokunBasla(cok); }
+  function dokunBirak(e) {
+    if (!dokun.has(e.pointerId)) return; const p = dokun.get(e.pointerId); if (e.type === 'pointerup') { p.x = e.clientX; p.y = e.clientY; }
+    const { kip, cok } = tut; if (dokun.size > 1) { dokunIsle(0.016); dokun.delete(e.pointerId); dokunBasla(true); return; } // kalan parmak sicratmaz, yeniden esigi gecmesi gerekir
+    const uzaklik = Math.hypot(p.x - tut.ilk.x, p.y - tut.ilk.y); dokun.clear(); if (e.type !== 'pointerup') return;
+    if (kip === 'gez') { if (!azHareket) { const v = Math.hypot(tut.vx, tut.vy), k = Math.min(1, 1800 / (v || 1)); if (v > 120) D.hiz = { x: tut.vx * k, y: tut.vy * k }; } }
+    else if (!cok && uzaklik < ESIK) { const c = hangiCihaz(e); if (c) { bas(c.id); ustunde(null); } else { const o = hangiOda(e); if (o) git(o); } }
+  }
+  kanvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return dokunBas(e); D.hiz = null; D.canli = false; kanvas.setPointerCapture(e.pointerId); parmak.set(e.pointerId, { x: e.clientX, y: e.clientY, sag: e.button > 0 || e.shiftKey || e.ctrlKey }); if (parmak.size === 1) yol = 0; ikili = parmak.size === 2 ? cift() : null; });
   kanvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') { const d = dokun.get(e.pointerId); if (d) { d.x = e.clientX; d.y = e.clientY; } return; }
     const p = parmak.get(e.pointerId);
     if (!p) { if (e.pointerType === 'mouse') { const c = hangiCihaz(e), o = c ? c.id : hangiOda(e); kanvas.style.cursor = o ? 'pointer' : 'grab'; ustunde(o ?? null, e.clientX, e.clientY, c && c.id !== 'mama' && c.id !== 'su' ? durum(c.id) : undefined); } return; }
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; yol += Math.hypot(dx, dy); if (yol < 5) return;
     ustunde(null); kanvas.style.cursor = 'grabbing';
     if (parmak.size === 2) { const y = cift(); if (ikili) { let a = y.aci - ikili.aci; a = Math.atan2(Math.sin(a), Math.cos(a)); yaklas(ikili.u / Math.max(1, y.u), y.x, y.y); don(a, (y.y - ikili.y) * 0.004); } ikili = y; } else if (p.sag) don(dx * 0.0052, dy * 0.0042); else kaydir(dx, dy);
   });
-  const birak = (e) => { if (parmak.delete(e.pointerId) && !parmak.size && yol < 5 && e.type === 'pointerup' && e.button !== 2) { const c = hangiCihaz(e); if (c) { bas(c.id); ustunde(e.pointerType === 'mouse' ? c.id : null, e.clientX, e.clientY, c.id === 'mama' || c.id === 'su' ? undefined : durum(c.id)); } else { const o = hangiOda(e); if (o) git(o); } } ikili = null; kanvas.style.cursor = 'grab'; };
+  const birak = (e) => { if (e.pointerType === 'touch') return dokunBirak(e); if (parmak.delete(e.pointerId) && !parmak.size && yol < 5 && e.type === 'pointerup' && e.button !== 2) { const c = hangiCihaz(e); if (c) { bas(c.id); ustunde(e.pointerType === 'mouse' ? c.id : null, e.clientX, e.clientY, c.id === 'mama' || c.id === 'su' ? undefined : durum(c.id)); } else { const o = hangiOda(e); if (o) git(o); } } ikili = null; kanvas.style.cursor = 'grab'; };
   kanvas.addEventListener('pointerup', birak); kanvas.addEventListener('pointercancel', birak); kanvas.addEventListener('pointerleave', () => ustunde(null));
   kanvas.addEventListener('keydown', (e) => { const t = { ArrowLeft: () => (e.shiftKey ? don(0.14, 0) : kaydir(70, 0)), ArrowRight: () => (e.shiftKey ? don(-0.14, 0) : kaydir(-70, 0)), ArrowUp: () => (e.shiftKey ? don(0, 0.1) : kaydir(0, 45)), ArrowDown: () => (e.shiftKey ? don(0, -0.1) : kaydir(0, -45)), a: () => kaydir(70, 0), d: () => kaydir(-70, 0), w: () => kaydir(0, 45), s: () => kaydir(0, -45), q: () => don(0.14, 0), e: () => don(-0.14, 0), '+': () => yaklas(0.82), '-': () => yaklas(1.22) }[e.key]; if (t) { e.preventDefault(); t(); } });
 
@@ -460,7 +496,7 @@ export function evKur(kanvas, { azHareket = false, odaDegisti = () => {}, gorunu
     if (k) { simdi.perde = yak(simdi.perde, k.perde === 'kapali' ? 1 : 0, 2.5); simdi.kombi = yak(simdi.kombi, k.kombi ? 1 : 0, 3); for (const o in ODALAR) { simdi.oda[o] = yak(simdi.oda[o], odaYanik(o) ? 1 : 0, 7); simdi.lamba[o] = yak(simdi.lamba[o], acik['lamba-' + o] ? 1 : 0, 9); } }
     cihaz.guncelle(dt, durum); kedi.guncelle(dt, z, azHareket);
     const p = insan.position; simdi.kapi = yak(simdi.kapi, acik.kapi || Math.hypot(p.x, p.z + 5) < 1.8 ? 1 : 0, 7); simdi.garaj = yak(simdi.garaj, acik.garajKapi || (p.x > 9 && p.z < -4) ? 1 : 0, 3);
-    kameraKoy(dt); if (k) tavanTasi(dt, k);
+    dokunIsle(dt); kameraKoy(dt); if (k) tavanTasi(dt, k);
     for (const n of perdeler) n.scale.x = 0.12 + simdi.perde * 0.88;
     kapi.rotation.y = simdi.kapi * 1.7; garajKapi.scale.y = 1 - simdi.garaj * 0.92; garajKapi.position.y = simdi.garaj * 2.4;
     cati.position.y = garajCati.position.y = simdi.cati * 22; cati.visible = garajCati.visible = simdi.cati < 0.9; ust.position.y = simdi.ust * 22; ust.visible = simdi.ust < 0.9; kanat.scale.y = 1 - simdi.cati * 0.35;

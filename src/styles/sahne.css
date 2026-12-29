@@ -76,3 +76,5 @@ canvas:focus-visible { outline: 3px solid #ffd84a; outline-offset: -3px; }
   .ipucu { bottom: 156px; }
 }
 @media (prefers-reduced-motion: reduce) { .ipucu, .katlar { transition: none; } }
+/* Dokunmatik: uzun basinca secim ve menu cikmasin */
+@media (pointer: coarse) { .sahne canvas { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; } }
