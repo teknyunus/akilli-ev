@@ -16,7 +16,7 @@ const KOSE = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(posit
 const AO = `${ORTAK}
   void main() {
     if (texture2D(tDerin, vUv).r > .99999) { gl_FragColor = vec4(1., 400., 0., 1.); return; }
-    vec3 c = yer(vUv), n = yon(vUv, c); float R = .9, top = 0.;
+    vec3 c = yer(vUv), n = yon(vUv, c); float R = min(.9, .3 * -c.z / uP[1][1]), top = 0.; // yakinda yaricap kuculur, koseler islenmis gibi kararmaz
     vec2 q = mod(floor(gl_FragCoord.xy), 4.); float aci = (q.x + q.y * 4.) / 16. * 6.2832;
     float ekran = min(R * uP[1][1] * .5 / -c.z, .22), oran = uPx.x / uPx.y;
     for (int i = 0; i < AO_N; i++) { // yakin yuzeyler isigi ne kadar kapatiyor
