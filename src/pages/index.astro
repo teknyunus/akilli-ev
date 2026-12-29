@@ -1,7 +1,7 @@
 ---
 // Ana sayfa: tam ekran 3D ev. Kamera serbest; yaklasinca cati acilir, uzaklasinca kapanir.
 import '../styles/sahne.css';
-const odalar = [['salon', 'Salon'], ['mutfak', 'Mutfak'], ['antre', 'Antre'], ['calisma', 'Çalışma odası'], ['yatak', 'Yatak odası'], ['banyo', 'Banyo'], ['hol', 'Üst hol'], ['garaj', 'Garaj'], ['teras', 'Teras'], ['disari', 'Evden çık']];
+const odalar = [['salon', 'Salon'], ['mutfak', 'Mutfak'], ['antre', 'Antre'], ['calisma', 'Çalışma odası'], ['yatak', 'Yatak odası'], ['banyo', 'Banyo'], ['hol', 'Üst hol'], ['garaj', 'Garaj'], ['teras', 'Teras'], ['dolap', 'Buzdolabı'], ['havuz', 'Havuz'], ['sezlong', 'Şezlong'], ['kiyi', 'İskele'], ['disari', 'Evden çık']];
 const havalar = [['gunesli', 'Güneşli'], ['yagmurlu', 'Yağmurlu'], ['karli', 'Karlı']];
 const durumlar = [['kombi', 'Kombi'], ['isik', 'Işık'], ['perde', 'Perde'], ['kapi', 'Kapı'], ['panel', 'Panel']];
 // Adresin sonuna ?efektler yazilinca acilir: her efektin farkini gostermek icin
@@ -16,7 +16,7 @@ const efektler = [['noise', 'Procedural noise'], ['normal', 'Normal mapping'], [
   </head>
   <body>
     <main class="sahne">
-      <canvas tabindex="0" role="application" aria-label="Üç boyutlu akıllı ev. Ok tuşlarıyla dön, artı ve eksiyle yaklaş ya da uzaklaş."></canvas>
+      <canvas tabindex="0" role="application" aria-label="Üç boyutlu akıllı ev. Ok tuşlarıyla gez, Shift ile birlikte dön, artı ve eksiyle yaklaş ya da uzaklaş."></canvas>
       <div class="kose baslik"><p>Hanece</p><h1 aria-live="polite"></h1></div>
       <details class="kose kosullar">
         <summary aria-label="Saat, sıcaklık ve hava ayarları"><span id="ozetSaat"></span><span id="ozetDerece"></span><span id="ozetHava"></span></summary>
@@ -35,23 +35,29 @@ const efektler = [['noise', 'Procedural noise'], ['normal', 'Normal mapping'], [
         <legend>Efektler</legend>
         {efektler.map(([k, a]) => <label><input type="checkbox" value={k} checked />{a}</label>)}
       </fieldset>
-      <p class="kose ipucu">Tekerlekle yaklaş, sürükleyip dön, odaya tıkla</p>
+      <p class="kose ipucu">Sürükleyip gez, sağ tuşla dön, tekerlekle yaklaş</p>
+      <button type="button" class="kose evdon" hidden>Eve dön</button>
+      <p class="yunus" aria-hidden="true"><b>Yunus</b><span></span></p>
       <span class="kose etiket" aria-hidden="true" hidden></span>
     </main>
     <script>
       import { evKur } from '../scripts/ev3d.js';
       import { kararVer } from '../scripts/kurallar.js';
       const $ = (s) => document.querySelector(s), kosul = { saat: 19.75, hava: 'karli', derece: -4, oda: 'salon' };
-      const AD = { salon: 'Salon', mutfak: 'Mutfak', antre: 'Antre', calisma: 'Çalışma odası', yatak: 'Yatak odası', banyo: 'Banyo', hol: 'Üst hol', merdiven: 'Basamaklar', garaj: 'Garaj', teras: 'Teras', disari: 'Evden çık' };
+      const AD = { salon: 'Salon', mutfak: 'Mutfak', antre: 'Antre', calisma: 'Çalışma odası', yatak: 'Yatak odası', banyo: 'Banyo', hol: 'Üst hol', merdiven: 'Basamaklar', garaj: 'Garaj', teras: 'Teras', bahce: 'Bahçe', disari: 'Evden çık', dolap: 'Dolaptan bir şey al', havuz: 'Havuza gir', sezlong: 'Şezlonga uzan', kiyi: 'İskelede mola ver', tv: 'Televizyon', bilgisayar: 'Bilgisayar', ocak: 'Ocak', kapi: 'Giriş kapısı', garajKapi: 'Garaj kapısı' };
+      const IS = { yol: '', bos: '', yemek: 'karnı acıktı', tv: 'televizyon izliyor', is: 'çalışıyor', mola: 'sigara molasında', gunes: 'güneşleniyor', yuzme: 'yüzüyor', uyku: 'uyuyor', banyo: 'elini yüzünü yıkıyor' }, yunus = $('.yunus'), yaptigi = $('.yunus span');
+      const adi = (id) => (id.startsWith('anahtar-') ? `${AD[id.slice(8)]} ışığı` : id.startsWith('lamba-') ? 'Lamba' : AD[id]);
       const HAVA = { gunesli: 'Güneşli', yagmurlu: 'Yağmurlu', karli: 'Karlı' };
       const etiket = $('.etiket'), katlar = $('.katlar');
-      if (matchMedia('(pointer: coarse)').matches) $('.ipucu').textContent = 'İki parmakla yaklaş, sürükleyip dön, odaya dokun';
+      if (matchMedia('(pointer: coarse)').matches) $('.ipucu').textContent = 'Sürükleyip gez, iki parmakla yaklaş ve dön';
 
       const ev = evKur($('canvas'), {
         azHareket: matchMedia('(prefers-reduced-motion: reduce)').matches,
         odaDegisti: (o) => { kosul.oda = o; guncelle(); },
-        gorunumDegisti: ({ yakin, kat }) => { katlar.hidden = !yakin; katlar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.kat === kat))); $('.ipucu').classList.add('gizli'); },
-        ustunde: (oda, x, y) => { etiket.hidden = !oda; if (oda) { etiket.textContent = AD[oda]; etiket.style.transform = `translate(${Math.min(x + 14, innerWidth - 120)}px, ${y + 16}px)`; } },
+        gorunumDegisti: ({ yakin, kat, uzakta }) => { $('.evdon').hidden = !uzakta; katlar.hidden = !yakin; katlar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.kat === kat))); $('.ipucu').classList.add('gizli'); },
+        cihazDegisti: () => guncelle(),
+        kisiYeri: (x, y, gorunur, is) => { yunus.style.opacity = gorunur ? 1 : 0; yunus.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`; if (yunus.dataset.is !== is) { yunus.dataset.is = is; yaptigi.textContent = IS[is]; } },
+        ustunde: (oda, x, y, durum) => { etiket.hidden = !oda; if (oda) { etiket.textContent = adi(oda) + (durum === undefined ? '' : durum ? ' · açık' : ' · kapalı'); etiket.style.transform = `translate(${Math.min(x + 14, innerWidth - 120)}px, ${y + 16}px)`; } },
       });
 
       function guncelle() {
@@ -62,12 +68,12 @@ const efektler = [['noise', 'Procedural noise'], ['normal', 'Normal mapping'], [
         $('#dereceYazi').textContent = $('#ozetDerece').textContent = `${kosul.derece}°`.replace('-', '−');
         $('#ozetHava').textContent = HAVA[kosul.hava];
         $('#d-kombi').textContent = k.kombi ? `${k.kombi}°` : 'Kapalı';
-        $('#d-isik').textContent = AD[Object.keys(k.isiklar).find((o) => k.isiklar[o])] ?? 'Kapalı';
+        ev.ayarla(kosul, k);
+        $('#d-isik').textContent = ev.yananlar().map((o) => AD[o]).join(', ') || (kosul.oda === 'merdiven' && k.karanlik ? AD.merdiven : 'Kapalı');
         $('#d-perde').textContent = k.perde === 'kapali' ? 'Kapalı' : 'Açık';
         $('#d-kapi').textContent = k.kilit ? 'Kilitli' : 'Açık';
         $('#d-panel').textContent = `${String(k.panel).replace('.', ',')} kW`;
         document.querySelectorAll('#hava button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === kosul.hava)));
-        ev.ayarla(kosul, k);
       }
       $('#saat').addEventListener('input', (e) => { kosul.saat = +e.target.value; guncelle(); });
       $('#derece').addEventListener('input', (e) => { kosul.derece = +e.target.value; guncelle(); });
@@ -80,6 +86,7 @@ const efektler = [['noise', 'Procedural noise'], ['normal', 'Normal mapping'], [
         $('#derece').value = kosul.derece; guncelle();
       });
       $('.odalar').addEventListener('click', (e) => e.target.dataset.k && ev.git(e.target.dataset.k));
+      $('.evdon').addEventListener('click', () => ev.evDon());
       katlar.addEventListener('click', (e) => e.target.dataset.kat && ev.katSec(+e.target.dataset.kat));
       if (new URLSearchParams(location.search).has('efektler')) {
         $('.efektler').hidden = false;
