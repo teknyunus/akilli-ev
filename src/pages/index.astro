@@ -1,9 +1,9 @@
 ---
-// Ana sayfa: tam ekran 3D ev. Sayfa kaydirildikca kamera evin icinde yurur.
+// Ana sayfa: tam ekran 3D ev. Kamera serbest; yaklasinca cati acilir, uzaklasinca kapanir.
 import '../styles/sahne.css';
-const duraklar = [['gol', 'Göl kıyısı'], ['teras', 'Teras'], ['salon', 'Salon'], ['antre', 'Antre'], ['mutfak', 'Mutfak'], ['calisma', 'Çalışma'], ['yatak', 'Yatak odası'], ['banyo', 'Banyo'], ['ust', 'Üst kat planı'], ['zemin', 'Zemin kat planı'], ['garaj', 'Garaj'], ['giris', 'Giriş']];
+const odalar = [['salon', 'Salon'], ['mutfak', 'Mutfak'], ['antre', 'Antre'], ['calisma', 'Çalışma odası'], ['yatak', 'Yatak odası'], ['banyo', 'Banyo'], ['hol', 'Üst hol'], ['garaj', 'Garaj'], ['teras', 'Teras'], ['disari', 'Evden çık']];
 const havalar = [['gunesli', 'Güneşli'], ['yagmurlu', 'Yağmurlu'], ['karli', 'Karlı']];
-const durumlar = [['kombi', 'Kombi'], ['isik', 'Işıklar'], ['perde', 'Perdeler'], ['kapi', 'Dış kapı'], ['panel', 'Güneş paneli']];
+const durumlar = [['kombi', 'Kombi'], ['isik', 'Işık'], ['perde', 'Perde'], ['kapi', 'Kapı'], ['panel', 'Panel']];
 // Adresin sonuna ?efektler yazilinca acilir: her efektin farkini gostermek icin
 const efektler = [['noise', 'Procedural noise'], ['normal', 'Normal mapping'], ['roughness', 'Roughness map'], ['ao', 'Ambient occlusion'], ['golge', 'Soft shadows'], ['yagmur', 'Rain particles'], ['kar', 'Snow particles'], ['ssr', 'Screen space reflection'], ['blur', 'Motion blur']];
 ---
@@ -15,62 +15,54 @@ const efektler = [['noise', 'Procedural noise'], ['normal', 'Normal mapping'], [
     <title>Hanece: evini gez</title>
   </head>
   <body>
-    <main>
-      <section class="tur" aria-label="Evi gez">
-        <div class="sahne">
-          <canvas role="img" aria-label="Üç boyutlu akıllı ev. Sayfayı kaydırdıkça kamera evin içinde ilerler."></canvas>
-          <div class="kose baslik"><p>Hanece</p><h1 aria-live="polite"></h1></div>
-          <details class="kose kosullar">
-            <summary>Koşullar</summary>
-            <div class="satir"><label for="saat">Saat</label><output id="saatYazi" for="saat"></output></div>
-            <input id="saat" type="range" min="0" max="23.75" step="0.25" value="19.75" />
-            <div class="satir"><label for="derece">Dışarısı</label><output id="dereceYazi" for="derece"></output></div>
-            <input id="derece" type="range" min="-15" max="40" value="-4" />
-            <div class="hava" id="hava" role="group" aria-label="Hava">{havalar.map(([k, a]) => <button type="button" data-k={k}>{a}</button>)}</div>
-          </details>
-          <dl class="kose durum">{durumlar.map(([k, a]) => <div><dt>{a}</dt><dd id={`d-${k}`}></dd></div>)}</dl>
-          <nav class="kose duraklar" aria-label="Evin bölümleri">{duraklar.map(([k, a]) => <button type="button" data-k={k}>{a}</button>)}</nav>
-          <fieldset class="kose efektler" hidden>
-            <legend>Efektler</legend>
-            {efektler.map(([k, a]) => <label><input type="checkbox" value={k} checked />{a}</label>)}
-          </fieldset>
-          <p class="kose ipucu">Kaydırarak evi gez, sürükleyerek etrafına bak</p>
+    <main class="sahne">
+      <canvas tabindex="0" role="application" aria-label="Üç boyutlu akıllı ev. Ok tuşlarıyla dön, artı ve eksiyle yaklaş ya da uzaklaş."></canvas>
+      <div class="kose baslik"><p>Hanece</p><h1 aria-live="polite"></h1></div>
+      <details class="kose kosullar">
+        <summary aria-label="Saat, sıcaklık ve hava ayarları"><span id="ozetSaat"></span><span id="ozetDerece"></span><span id="ozetHava"></span></summary>
+        <div class="govde">
+          <div class="satir"><label for="saat">Saat</label><output id="saatYazi" for="saat"></output></div>
+          <input id="saat" type="range" min="0" max="23.75" step="0.25" value="19.75" />
+          <div class="satir"><label for="derece">Dışarısı</label><output id="dereceYazi" for="derece"></output></div>
+          <input id="derece" type="range" min="-15" max="40" value="-4" />
+          <div class="hava" id="hava" role="group" aria-label="Hava">{havalar.map(([k, a]) => <button type="button" data-k={k}>{a}</button>)}</div>
         </div>
-      </section>
+      </details>
+      <nav class="kose odalar" aria-label="Kişiyi odaya gönder">{odalar.map(([k, a]) => <button type="button" data-k={k}>{a}</button>)}</nav>
+      <dl class="kose durum">{durumlar.map(([k, a]) => <div><dt>{a}</dt><dd id={`d-${k}`}></dd></div>)}</dl>
+      <div class="kose katlar" role="group" aria-label="Görünen kat" hidden><button type="button" data-kat="0">Alt kat</button><button type="button" data-kat="1">Üst kat</button></div>
+      <fieldset class="kose efektler" hidden>
+        <legend>Efektler</legend>
+        {efektler.map(([k, a]) => <label><input type="checkbox" value={k} checked />{a}</label>)}
+      </fieldset>
+      <p class="kose ipucu">Tekerlekle yaklaş, sürükleyip dön, odaya tıkla</p>
+      <span class="kose etiket" aria-hidden="true" hidden></span>
     </main>
     <script>
-      import { evKur, DURAKLAR, TUR_UZUNLUK } from '../scripts/ev3d.js';
+      import { evKur } from '../scripts/ev3d.js';
       import { kararVer } from '../scripts/kurallar.js';
       const $ = (s) => document.querySelector(s), kosul = { saat: 19.75, hava: 'karli', derece: -4, oda: 'salon' };
-      const AD = { salon: 'Salon', mutfak: 'mutfak', antre: 'antre', calisma: 'çalışma', yatak: 'yatak odası', banyo: 'banyo', garaj: 'garaj' };
-      const bolum = $('.tur'), serit = $('.duraklar');
-      bolum.style.height = `${Math.round(TUR_UZUNLUK * 55 + 100)}vh`;
-      if (matchMedia('(min-width: 901px)').matches) $('.kosullar').open = true;
+      const AD = { salon: 'Salon', mutfak: 'Mutfak', antre: 'Antre', calisma: 'Çalışma odası', yatak: 'Yatak odası', banyo: 'Banyo', hol: 'Üst hol', merdiven: 'Basamaklar', garaj: 'Garaj', teras: 'Teras', disari: 'Evden çık' };
+      const HAVA = { gunesli: 'Güneşli', yagmurlu: 'Yağmurlu', karli: 'Karlı' };
+      const etiket = $('.etiket'), katlar = $('.katlar');
+      if (matchMedia('(pointer: coarse)').matches) $('.ipucu').textContent = 'İki parmakla yaklaş, sürükleyip dön, odaya dokun';
 
-      const durakIsaretle = (ad) => serit.querySelectorAll('button').forEach((b) => {
-        if (b.dataset.k !== ad) return b.removeAttribute('aria-current');
-        b.setAttribute('aria-current', 'true');
-        serit.scrollTo({ left: b.offsetLeft - (serit.clientWidth - b.offsetWidth) / 2 });
-      });
-      const boy = () => bolum.offsetHeight - innerHeight;
-      const duragaGit = (ad) => { const d = DURAKLAR.find((x) => x.ad === ad); if (d) scrollTo({ top: bolum.offsetTop + d.s * boy(), behavior: 'instant' }); };
       const ev = evKur($('canvas'), {
         azHareket: matchMedia('(prefers-reduced-motion: reduce)').matches,
-        odaDegisti: (o) => { kosul.oda = o; guncelle(); }, durakDegisti: durakIsaretle, odaSecildi: duragaGit,
+        odaDegisti: (o) => { kosul.oda = o; guncelle(); },
+        gorunumDegisti: ({ yakin, kat }) => { katlar.hidden = !yakin; katlar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.kat === kat))); $('.ipucu').classList.add('gizli'); },
+        ustunde: (oda, x, y) => { etiket.hidden = !oda; if (oda) { etiket.textContent = AD[oda]; etiket.style.transform = `translate(${Math.min(x + 14, innerWidth - 120)}px, ${y + 16}px)`; } },
       });
-      const kaydi = () => { const s = (scrollY - bolum.offsetTop) / boy(); ev.ilerleme(s); $('.ipucu').classList.toggle('gizli', s > 0.01); };
-      addEventListener('scroll', kaydi, { passive: true });
-      addEventListener('resize', kaydi);
 
       function guncelle() {
         const k = kararVer(kosul), s = Math.floor(kosul.saat), dk = Math.round((kosul.saat - s) * 60);
-        const metin = { kar: `Kar yağdı, kombi ${k.kombi ?? 19}° oldu.`, yagmur: 'Yağmur indi, pencereler kapandı.', sicak: 'Güneş vurdu, perdeler indi.', aksam: 'Akşam oldu, ışıklar yandı.', evdeYok: 'Evde kimse yok, kapılar kilitlendi.', sakin: 'Hava güzel, ev dinleniyor.' }[k.baslik];
+        const metin = { kar: `Kar yağdı, kombi ${k.kombi ?? 19}° oldu`, yagmur: 'Yağmur indi, pencereler kapandı', sicak: 'Güneş vurdu, perdeler indi', aksam: 'Akşam oldu, ışık seni izliyor', evdeYok: 'Evde kimse yok, kapı kilitlendi', sakin: 'Hava güzel, ev dinleniyor' }[k.baslik];
         if ($('h1').textContent !== metin) $('h1').textContent = metin;
-        $('#saatYazi').textContent = `${String(s).padStart(2, '0')}.${String(dk).padStart(2, '0')}`;
-        $('#dereceYazi').textContent = `${kosul.derece}°`.replace('-', '−');
-        const acik = Object.keys(k.isiklar).filter((o) => k.isiklar[o]).map((o) => AD[o]);
+        $('#saatYazi').textContent = $('#ozetSaat').textContent = `${String(s).padStart(2, '0')}.${String(dk).padStart(2, '0')}`;
+        $('#dereceYazi').textContent = $('#ozetDerece').textContent = `${kosul.derece}°`.replace('-', '−');
+        $('#ozetHava').textContent = HAVA[kosul.hava];
         $('#d-kombi').textContent = k.kombi ? `${k.kombi}°` : 'Kapalı';
-        $('#d-isik').textContent = acik.length ? acik.join(', ') : 'Hepsi kapalı';
+        $('#d-isik').textContent = AD[Object.keys(k.isiklar).find((o) => k.isiklar[o])] ?? 'Kapalı';
         $('#d-perde').textContent = k.perde === 'kapali' ? 'Kapalı' : 'Açık';
         $('#d-kapi').textContent = k.kilit ? 'Kilitli' : 'Açık';
         $('#d-panel').textContent = `${String(k.panel).replace('.', ',')} kW`;
@@ -87,12 +79,13 @@ const efektler = [['noise', 'Procedural noise'], ['normal', 'Normal mapping'], [
         if (k === 'gunesli' && kosul.derece < 5) kosul.derece = 24;
         $('#derece').value = kosul.derece; guncelle();
       });
-      serit.addEventListener('click', (e) => duragaGit(e.target.dataset.k));
+      $('.odalar').addEventListener('click', (e) => e.target.dataset.k && ev.git(e.target.dataset.k));
+      katlar.addEventListener('click', (e) => e.target.dataset.kat && ev.katSec(+e.target.dataset.kat));
       if (new URLSearchParams(location.search).has('efektler')) {
-        $('.efektler').hidden = false; $('.durum').hidden = true;
+        $('.efektler').hidden = false;
         $('.efektler').addEventListener('change', (e) => ev.efekt(e.target.value, e.target.checked));
       }
-      durakIsaretle('gol'); guncelle(); kaydi();
+      guncelle();
       if (import.meta.env.DEV) window.ev = ev;
     </script>
   </body>
